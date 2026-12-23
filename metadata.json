@@ -1,0 +1,6 @@
+{
+  "name": "DilloCrocodillo — MTC Grupa",
+  "description": "Platforma monitoringu live zaczipowanych gadów (ex-situ i in-situ z ochroną lokalizacji), galeria, sklep Marketplace streetwear/militaria oraz system kart kolekcjonerskich Phygital NFC i paszportów DPP w ekosystemie MTC Grupa.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,1105 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Konto użytkownika ekosystemu DilloCrocodillo (PII izolowane wyłącznie dla właściciela i administratora).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "firstName": { "type": "string", "maxLength": 80 },
+        "lastName": { "type": "string", "maxLength": 80 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "role": { "type": "string", "enum": ["admin", "client"] },
+        "pushEnabled": { "type": "boolean" },
+        "phone": { "type": "string", "maxLength": 40 },
+        "shippingAddress": { "type": "string", "maxLength": 300 },
+        "facebookUrl": { "type": "string", "maxLength": 300 },
+        "country": { "type": "string", "maxLength": 80 },
+        "region": { "type": "string", "maxLength": 80 },
+        "city": { "type": "string", "maxLength": 80 },
+        "birthDate": { "type": "string", "maxLength": 20 },
+        "birthDateVerified": { "type": "boolean" },
+        "gender": { "type": "string", "enum": ["mezczyzna", "kobieta"] },
+        "communityRulesAccepted": { "type": "boolean" },
+        "communityRulesAcceptedAt": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "pushEnabled", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Rejestr uprawnień administratora RBAC.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "grantedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "grantedBy", "createdAt"]
+    },
+    "MapSettings": {
+      "title": "MapSettings",
+      "description": "Globalne ustawienia mapy live, w tym warstwa abstrakcji (blurring) i opóźnienie danych in-situ.",
+      "type": "object",
+      "properties": {
+        "isPublic": { "type": "boolean" },
+        "blurEnabled": { "type": "boolean" },
+        "blurRadiusKm": { "type": "number" },
+        "inSituDelayHours": { "type": "number" },
+        "maskExactCoordsForClients": { "type": "boolean" },
+        "sandboxApiEnabled": { "type": "boolean" },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "isPublic",
+        "blurEnabled",
+        "blurRadiusKm",
+        "inSituDelayHours",
+        "maskExactCoordsForClients",
+        "sandboxApiEnabled",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "Reptile": {
+      "title": "Reptile",
+      "description": "Zaczipowany osobnik (krokodyl, kajman, aligator, gawial) wyświetlany na mapie live i w Atlasie ZOO wraz ze wskaźnikami witalności.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "maxLength": 40 },
+        "name": { "type": "string", "maxLength": 100 },
+        "speciesPl": { "type": "string", "maxLength": 120 },
+        "speciesLatin": { "type": "string", "maxLength": 120 },
+        "speciesGroup": { "type": "string", "enum": ["krokodyle", "kajmany", "aligatory", "gawiale"] },
+        "habitatType": { "type": "string", "enum": ["ex-situ", "in-situ"] },
+        "institutionName": { "type": "string", "maxLength": 160 },
+        "connectorId": { "type": "string", "maxLength": 64 },
+        "country": { "type": "string", "maxLength": 80 },
+        "regionLabel": { "type": "string", "maxLength": 120 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "isSensitive": { "type": "boolean" },
+        "citesStatus": { "type": "string", "enum": ["CITES I", "CITES II", "IUCN CR", "IUCN VU", "IUCN LC"] },
+        "microchipId": { "type": "string", "maxLength": 64 },
+        "delayHours": { "type": "number" },
+        "shortSummary": { "type": "string", "maxLength": 400 },
+        "isPublic": { "type": "boolean" },
+        "sandboxLengthCm": { "type": "number" },
+        "sandboxWeightKg": { "type": "number" },
+        "sandboxSex": { "type": "string", "maxLength": 24 },
+        "sandboxAgeYears": { "type": "number" },
+        "sandboxWaterTempC": { "type": "number" },
+        "sandboxHealthStatus": { "type": "string", "maxLength": 80 },
+        "sandboxFieldNote": { "type": "string", "maxLength": 500 },
+        "sandboxImageUrl": { "type": "string", "maxLength": 300 },
+        "sandboxCameraLabel": { "type": "string", "maxLength": 100 },
+        "vitalityScore": { "type": "number" },
+        "powerScore": { "type": "number" },
+        "agilityScore": { "type": "number" },
+        "speedScore": { "type": "number" },
+        "guardianProfitSharePct": { "type": "number" },
+        "supportCounterPln": { "type": "number" },
+        "streamUrl": { "type": "string", "maxLength": 300 },
+        "lastFeedingNote": { "type": "string", "maxLength": 300 },
+        "expeditionEligible": { "type": "boolean" },
+        "lineage": { "type": "string", "maxLength": 240 },
+        "historyBio": { "type": "string", "maxLength": 500 },
+        "relativesOrOffspring": { "type": "array", "description": "Do 10 znanych krewnych lub potomstwa." },
+        "galleryImages": { "type": "array", "description": "Do 6 zdjęć osobnika." },
+        "popularZooSpecies": { "type": "array", "description": "Do 8 popularnych gatunków w tym ZOO." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "code",
+        "name",
+        "speciesPl",
+        "speciesLatin",
+        "speciesGroup",
+        "habitatType",
+        "institutionName",
+        "connectorId",
+        "country",
+        "regionLabel",
+        "lat",
+        "lng",
+        "isSensitive",
+        "citesStatus",
+        "microchipId",
+        "delayHours",
+        "shortSummary",
+        "isPublic",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ApiConnector": {
+      "title": "ApiConnector",
+      "description": "Konfiguracja zewnętrznego API ogrodu zoologicznego lub instytucji ochrony przyrody (dostęp tylko dla Admina).",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 140 },
+        "institutionType": { "type": "string", "enum": ["zoo", "wildlife"] },
+        "endpointUrl": { "type": "string", "maxLength": 300 },
+        "authMode": { "type": "string", "enum": ["none", "bearer_header", "api_key_header"] },
+        "status": { "type": "string", "enum": ["disconnected", "sandbox", "connected", "error"] },
+        "syncIntervalMin": { "type": "number" },
+        "lastLatencyMs": { "type": "number" },
+        "lastMessage": { "type": "string", "maxLength": 300 },
+        "lastTestedAt": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "name",
+        "institutionType",
+        "endpointUrl",
+        "authMode",
+        "status",
+        "syncIntervalMin",
+        "lastMessage",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Produkt w sklepie Marketplace DilloCrocodillo Street Tactical System wraz z opracowaniem 3D i certyfikatami.",
+      "type": "object",
+      "properties": {
+        "sku": { "type": "string", "maxLength": 40 },
+        "name": { "type": "string", "maxLength": 140 },
+        "category": {
+          "type": "string",
+          "enum": [
+            "koszulki",
+            "bluzy",
+            "kurtki",
+            "spodnie",
+            "czapki",
+            "streetwear",
+            "maskotki",
+            "figurki_3d",
+            "militaria",
+            "farby_spraye",
+            "akcesoria",
+            "akcesoria_palacze",
+            "upominki",
+            "phygital"
+          ]
+        },
+        "subCategory": { "type": "string", "maxLength": 80 },
+        "genderAge": { "type": "string", "enum": ["men", "women", "kids", "unisex"] },
+        "collection": { "type": "string", "maxLength": 80 },
+        "dropName": { "type": "string", "maxLength": 80 },
+        "pricePln": { "type": "number" },
+        "price30cm": { "type": "number" },
+        "price40cm": { "type": "number" },
+        "price200cm": { "type": "number" },
+        "stock": { "type": "number" },
+        "variants": { "type": "array", "description": "Maksymalnie 10 wariantów." },
+        "imageUrl": { "type": "string", "maxLength": 300 },
+        "imageCrop": { "type": "string", "enum": ["none", "tl", "tr", "bl", "br"] },
+        "gallery": { "type": "array", "description": "Do 6 adresów grafik/wzorów produktu." },
+        "description": { "type": "string", "maxLength": 800 },
+        "presentationCopy": { "type": "string", "maxLength": 600 },
+        "materials": { "type": "string", "maxLength": 240 },
+        "labelMeta": { "type": "string", "maxLength": 160 },
+        "seamSpec": { "type": "string", "maxLength": 240 },
+        "ecoCertification": { "type": "string", "maxLength": 160 },
+        "blockchainCertHash": { "type": "string", "maxLength": 140 },
+        "memcoinTicker": { "type": "string", "maxLength": 24 },
+        "memcoinBonusAmount": { "type": "number" },
+        "patronageSharePct": { "type": "number" },
+        "techPack3dSpec": { "type": "string", "maxLength": 600 },
+        "supplierApiKey": { "type": "string", "maxLength": 80 },
+        "fulfillmentProvider": {
+          "type": "string",
+          "enum": [
+            "api_sewing_pod",
+            "api_militaria_survival",
+            "api_streetwear_core",
+            "api_paints_sprays",
+            "api_streetwear_accessories",
+            "api_smoker_accessories",
+            "api_3d_toys_nfc"
+          ]
+        },
+        "paintColor": { "type": "string", "maxLength": 60 },
+        "paintUsage": { "type": "string", "maxLength": 80 },
+        "includesPhygitalNfc": { "type": "boolean" },
+        "linkedReptileCode": { "type": "string", "maxLength": 40 },
+        "featured": { "type": "boolean" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "sku",
+        "name",
+        "category",
+        "dropName",
+        "pricePln",
+        "stock",
+        "variants",
+        "imageUrl",
+        "description",
+        "materials",
+        "includesPhygitalNfc",
+        "featured",
+        "isActive",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Zamówienie klienta w Marketplace wraz z udziałem patronackim na rzecz gadów.",
+      "type": "object",
+      "properties": {
+        "orderNumber": { "type": "string", "maxLength": 40 },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "customerEmail": { "type": "string", "format": "email", "maxLength": 160 },
+        "customerPhone": { "type": "string", "maxLength": 40 },
+        "shippingAddress": { "type": "string", "maxLength": 300 },
+        "paymentMethod": { "type": "string", "enum": ["card", "blik", "p24", "apple_pay"] },
+        "paymentMode": { "type": "string", "enum": ["test_gateway", "stripe_checkout"] },
+        "paymentRef": { "type": "string", "maxLength": 120 },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "paid", "packed", "shipped", "delivered", "cancelled"]
+        },
+        "totalPln": { "type": "number" },
+        "patronageAmountPln": { "type": "number" },
+        "itemsSummary": { "type": "array", "description": "Lista do 20 pozycji zamówienia." },
+        "trackingCode": { "type": "string", "maxLength": 80 },
+        "issuedNfcCodes": { "type": "array", "description": "Lista do 10 przypisanych kodów NFC." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "orderNumber",
+        "userId",
+        "customerName",
+        "customerEmail",
+        "customerPhone",
+        "shippingAddress",
+        "paymentMethod",
+        "paymentMode",
+        "paymentRef",
+        "status",
+        "totalPln",
+        "itemsSummary",
+        "trackingCode",
+        "issuedNfcCodes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PhygitalCard": {
+      "title": "PhygitalCard",
+      "description": "Karta kolekcjonerska Phygital NFC oraz Cyfrowy Paszport Produktu (DPP) z podwójnym certyfikatem i pulą Memcoin.",
+      "type": "object",
+      "properties": {
+        "nfcUid": { "type": "string", "maxLength": 64, "pattern": "^[A-Z0-9\\-]+$" },
+        "serialNumber": { "type": "string", "maxLength": 40 },
+        "title": { "type": "string", "maxLength": 140 },
+        "edition": { "type": "string", "enum": ["Standard", "Limitowana", "Kolekcjonerska", "Założycielska"] },
+        "dropName": { "type": "string", "maxLength": 80 },
+        "productName": { "type": "string", "maxLength": 140 },
+        "productSku": { "type": "string", "maxLength": 40 },
+        "linkedReptileCode": { "type": "string", "maxLength": 40 },
+        "linkedReptileName": { "type": "string", "maxLength": 100 },
+        "dppHash": { "type": "string", "maxLength": 128 },
+        "blockchainTwinHash": { "type": "string", "maxLength": 140 },
+        "hempEcoCertCode": { "type": "string", "maxLength": 120 },
+        "memcoinAllocation": { "type": "number" },
+        "materialSpec": { "type": "string", "maxLength": 200 },
+        "originBatch": { "type": "string", "maxLength": 100 },
+        "imageUrl": { "type": "string", "maxLength": 300 },
+        "status": { "type": "string", "enum": ["unclaimed", "active", "revoked"] },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "ownerName": { "type": "string", "maxLength": 120 },
+        "claimedAt": { "type": "string", "maxLength": 40 },
+        "transferCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "nfcUid",
+        "serialNumber",
+        "title",
+        "edition",
+        "dropName",
+        "productName",
+        "productSku",
+        "linkedReptileCode",
+        "linkedReptileName",
+        "dppHash",
+        "materialSpec",
+        "originBatch",
+        "imageUrl",
+        "status",
+        "ownerId",
+        "ownerName",
+        "claimedAt",
+        "transferCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BrandProductionSpec": {
+      "title": "BrandProductionSpec",
+      "description": "Stała specyfikacja loga, metek, materiałów konopnych/ekologicznych, sitodruku, odstępów szwów i odcieni kolorów dla AI i szwalni.",
+      "type": "object",
+      "properties": {
+        "brandCode": { "type": "string", "maxLength": 32 },
+        "logoUrl": { "type": "string", "maxLength": 300 },
+        "printMethod": { "type": "string", "enum": ["sitodruk", "haft", "sublimacja", "tloczenie_3d", "grawer_laser"] },
+        "materialBase": { "type": "string", "maxLength": 200 },
+        "ecoCertification": { "type": "string", "maxLength": 160 },
+        "stitchSpacingMm": { "type": "number" },
+        "logoOffsetFromSeamMm": { "type": "number" },
+        "dimensionTemplate": { "type": "string", "maxLength": 400 },
+        "primaryColorHex": { "type": "string", "maxLength": 20 },
+        "secondaryColorHex": { "type": "string", "maxLength": 20 },
+        "accentColorHex": { "type": "string", "maxLength": 20 },
+        "pantoneNotes": { "type": "string", "maxLength": 200 },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "brandCode",
+        "logoUrl",
+        "printMethod",
+        "materialBase",
+        "ecoCertification",
+        "stitchSpacingMm",
+        "logoOffsetFromSeamMm",
+        "dimensionTemplate",
+        "primaryColorHex",
+        "secondaryColorHex",
+        "accentColorHex",
+        "pantoneNotes",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "FulfillmentConnector": {
+      "title": "FulfillmentConnector",
+      "description": "Konektory API zewnętrznych szwalni, odlewni, grawerni i dostawców POD z certyfikatem blockchain (dostęp tylko dla Admina).",
+      "type": "object",
+      "properties": {
+        "providerKey": {
+          "type": "string",
+          "enum": [
+            "api_sewing_pod",
+            "api_militaria_survival",
+            "api_streetwear_core",
+            "api_paints_sprays",
+            "api_streetwear_accessories",
+            "api_smoker_accessories",
+            "api_3d_toys_nfc"
+          ]
+        },
+        "name": { "type": "string", "maxLength": 140 },
+        "partnerFactory": { "type": "string", "maxLength": 160 },
+        "craftType": { "type": "string", "enum": ["szwalnia", "odlewnia", "grawernia", "tlocznia", "pod", "dystrybutor"] },
+        "ecoCertified": { "type": "boolean" },
+        "certCode": { "type": "string", "maxLength": 120 },
+        "blockchainAuditHash": { "type": "string", "maxLength": 140 },
+        "endpointUrl": { "type": "string", "maxLength": 300 },
+        "authMode": { "type": "string", "enum": ["none", "bearer_header", "api_key_header"] },
+        "status": { "type": "string", "enum": ["disconnected", "sandbox", "connected", "error"] },
+        "lastMessage": { "type": "string", "maxLength": 300 },
+        "lastBatchRef": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "providerKey",
+        "name",
+        "partnerFactory",
+        "craftType",
+        "ecoCertified",
+        "certCode",
+        "endpointUrl",
+        "authMode",
+        "status",
+        "lastMessage",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "NfcTagDesign": {
+      "title": "NfcTagDesign",
+      "description": "Projekt kolekcjonerskiej metki NFC do wysyłki do szwalni, odlewni lub grawerni z certyfikacją ekologiczną i blockchain.",
+      "type": "object",
+      "properties": {
+        "designCode": { "type": "string", "maxLength": 48 },
+        "title": { "type": "string", "maxLength": 140 },
+        "chipModel": { "type": "string", "enum": ["NTAG 424 DNA", "NTAG 216", "MIFARE Ultralight"] },
+        "craftTechnique": { "type": "string", "enum": ["grawer_laserowy", "tloczenie_3d", "odlew_mosiezny", "tkana_metka_konopna"] },
+        "partnerFactory": { "type": "string", "maxLength": 160 },
+        "fulfillmentProvider": {
+          "type": "string",
+          "enum": [
+            "api_sewing_pod",
+            "api_militaria_survival",
+            "api_streetwear_core",
+            "api_paints_sprays",
+            "api_streetwear_accessories",
+            "api_smoker_accessories",
+            "api_3d_toys_nfc"
+          ]
+        },
+        "ecoMaterialCert": { "type": "string", "maxLength": 160 },
+        "blockchainCertHash": { "type": "string", "maxLength": 140 },
+        "seamOffsetMm": { "type": "number" },
+        "lockedBrandColors": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["draft", "sent_to_foundry", "approved"] },
+        "lastOrderRef": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "designCode",
+        "title",
+        "chipModel",
+        "craftTechnique",
+        "partnerFactory",
+        "fulfillmentProvider",
+        "ecoMaterialCert",
+        "seamOffsetMm",
+        "lockedBrandColors",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ZooScoutDiscovery": {
+      "title": "ZooScoutDiscovery",
+      "description": "Kandydat ogrodu zoologicznego, rezerwatu lub instytucji badawczej znaleziony przez codziennego agenta AI.",
+      "type": "object",
+      "properties": {
+        "institutionName": { "type": "string", "maxLength": 160 },
+        "country": { "type": "string", "maxLength": 80 },
+        "habitatType": { "type": "string", "enum": ["zoo", "wildlife"] },
+        "targetSpecies": { "type": "string", "maxLength": 160 },
+        "apiReadinessNote": { "type": "string", "maxLength": 360 },
+        "suggestedEndpoint": { "type": "string", "maxLength": 300 },
+        "contactChannel": { "type": "string", "maxLength": 180 },
+        "status": { "type": "string", "enum": ["discovered", "contacted", "api_linked", "archived"] },
+        "discoveredAt": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "institutionName",
+        "country",
+        "habitatType",
+        "targetSpecies",
+        "apiReadinessNote",
+        "suggestedEndpoint",
+        "contactChannel",
+        "status",
+        "discoveredAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GuardianPassport": {
+      "title": "GuardianPassport",
+      "description": "Prywatna cyfrowo-fizyczna karta Opiekuna Cyfrowego (dostęp wyłącznie dla platformy DCD i opiekuna).",
+      "type": "object",
+      "properties": {
+        "passportCode": { "type": "string", "maxLength": 48 },
+        "guardianUserId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "guardianName": { "type": "string", "maxLength": 120 },
+        "reptileCode": { "type": "string", "maxLength": 40 },
+        "reptileName": { "type": "string", "maxLength": 100 },
+        "speciesPl": { "type": "string", "maxLength": 120 },
+        "donationPln": { "type": "number" },
+        "dropSupportPct": { "type": "number" },
+        "dppHash": { "type": "string", "maxLength": 128 },
+        "lastFeedingUpdate": { "type": "string", "maxLength": 400 },
+        "lastHealthUpdate": { "type": "string", "maxLength": 400 },
+        "expeditionStatus": { "type": "string", "enum": ["kwalifikacja", "zaproszony", "ambasador_vip"] },
+        "tier": { "type": "string", "enum": ["Opiekun Brązowy", "Opiekun Srebrny", "Opiekun Globalny"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "passportCode",
+        "guardianUserId",
+        "guardianName",
+        "reptileCode",
+        "reptileName",
+        "speciesPl",
+        "donationPln",
+        "dropSupportPct",
+        "dppHash",
+        "lastFeedingUpdate",
+        "lastHealthUpdate",
+        "expeditionStatus",
+        "tier",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MediaLicenseRecord": {
+      "title": "MediaLicenseRecord",
+      "description": "Rejestr zgód wizerunkowych i licencji zdjęć (ZOO Partner, iNaturalist, Wikimedia, GBIF).",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 140 },
+        "sourceProvider": { "type": "string", "enum": ["ZOO_Partner", "iNaturalist", "Wikimedia", "GBIF", "Studio_DCD"] },
+        "licenseType": { "type": "string", "maxLength": 80 },
+        "attributionAuthor": { "type": "string", "maxLength": 140 },
+        "consentDocRef": { "type": "string", "maxLength": 120 },
+        "validUntil": { "type": "string", "maxLength": 40 },
+        "attributionRequired": { "type": "boolean" },
+        "linkedReptileCode": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title",
+        "sourceProvider",
+        "licenseType",
+        "attributionAuthor",
+        "consentDocRef",
+        "validUntil",
+        "attributionRequired",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DaoProposal": {
+      "title": "DaoProposal",
+      "description": "Propozycja kwartalnego głosowania DAO Conservation na wsparcie wybranego ZOO lub rezerwatu.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 140 },
+        "institutionName": { "type": "string", "maxLength": 160 },
+        "quarterLabel": { "type": "string", "maxLength": 32 },
+        "budgetPln": { "type": "number" },
+        "votesCount": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "closed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "institutionName", "quarterLabel", "budgetPln", "votesCount", "status", "createdAt", "updatedAt"]
+    },
+    "AuditLogEntry": {
+      "title": "AuditLogEntry",
+      "description": "Dziennik audytu zdarzeń administracyjnych i synchronizacji.",
+      "type": "object",
+      "properties": {
+        "actorEmail": { "type": "string", "maxLength": 160 },
+        "action": { "type": "string", "maxLength": 80 },
+        "targetType": { "type": "string", "maxLength": 64 },
+        "targetId": { "type": "string", "maxLength": 80 },
+        "summary": { "type": "string", "maxLength": 320 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorEmail", "action", "targetType", "targetId", "summary", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Powiadomienie o statusie zamówienia, płatności, paszporcie DPP lub aktualizacji podopiecznego gada.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 140 },
+        "body": { "type": "string", "maxLength": 400 },
+        "orderNumber": { "type": "string", "maxLength": 40 },
+        "type": { "type": "string", "enum": ["order_status", "payment", "phygital", "api_alert", "guardian_care", "friend_photo"] },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "body", "orderNumber", "type", "read", "createdAt", "updatedAt"]
+    },
+    "MetaSentinel": {
+      "title": "MetaSentinel",
+      "description": "Znacznik jednorazowej inicjalizacji bazy danych.",
+      "type": "object",
+      "properties": {
+        "seeded": { "type": "boolean" },
+        "version": { "type": "string", "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["seeded", "version", "createdAt"]
+    },
+    "ApprovalQueueItem": {
+      "title": "ApprovalQueueItem",
+      "description": "Szkic ogłoszenia social media, projektu odzieży lub zlecenia szwalni oczekujący na akceptację Administratora.",
+      "type": "object",
+      "properties": {
+        "itemType": { "type": "string", "enum": ["social_post", "product_draft", "factory_order", "document_letter"] },
+        "channel": { "type": "string", "maxLength": 64 },
+        "title": { "type": "string", "maxLength": 160 },
+        "content": { "type": "string", "maxLength": 1200 },
+        "linkedSku": { "type": "string", "maxLength": 40 },
+        "imageUrl": { "type": "string", "maxLength": 300 },
+        "marginPct": { "type": "number" },
+        "zeroOverproduction": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["pending_admin", "approved", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["itemType", "channel", "title", "content", "status", "createdAt", "updatedAt"]
+    },
+    "PersonalCreatorTask": {
+      "title": "PersonalCreatorTask",
+      "description": "Sprawa wymagająca fizycznego kontaktu lub nadzoru osobistego Twórcy (urząd, klient, partner ZOO/szwalnia).",
+      "type": "object",
+      "properties": {
+        "category": { "type": "string", "enum": ["urzad", "klient", "partner_zoo_szwalnia", "osobiste"] },
+        "title": { "type": "string", "maxLength": 160 },
+        "counterpart": { "type": "string", "maxLength": 160 },
+        "contactInfo": { "type": "string", "maxLength": 200 },
+        "summary": { "type": "string", "maxLength": 600 },
+        "dueDate": { "type": "string", "maxLength": 40 },
+        "requiresPhysicalContact": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["do_zalatwienia", "w_toku", "zakonczone"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["category", "title", "counterpart", "contactInfo", "summary", "dueDate", "requiresPhysicalContact", "status", "createdAt", "updatedAt"]
+    },
+    "ZooPartnerEntry": {
+      "title": "ZooPartnerEntry",
+      "description": "Rejestr partnerskich ogrodów ZOO zarządzany wyłącznie przez Administratora (kamery live, przydzielone gatunki, notatki współpracy).",
+      "type": "object",
+      "properties": {
+        "zooId": { "type": "string", "maxLength": 80 },
+        "zooName": { "type": "string", "maxLength": 160 },
+        "city": { "type": "string", "maxLength": 80 },
+        "country": { "type": "string", "maxLength": 80 },
+        "worldRegion": {
+          "type": "string",
+          "enum": ["Polska", "Europa", "Ameryka Północna", "Ameryka Południowa", "Azja", "Afryka", "Australia i Oceania"]
+        },
+        "cameraStatus": {
+          "type": "string",
+          "enum": ["online", "external_portal", "maintenance", "planned"]
+        },
+        "cameraUrl": { "type": "string", "maxLength": 300 },
+        "cameraLabel": { "type": "string", "maxLength": 120 },
+        "assignedSpecies": { "type": "array", "description": "Do 25 przypisanych gatunków Crocodilia w danym ZOO." },
+        "partnerNote": { "type": "string", "maxLength": 800 },
+        "requestStatus": {
+          "type": "string",
+          "enum": ["nowy", "w_analizie", "zatwierdzony", "archiwalny"]
+        },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "zooId",
+        "zooName",
+        "city",
+        "country",
+        "worldRegion",
+        "cameraStatus",
+        "cameraUrl",
+        "cameraLabel",
+        "assignedSpecies",
+        "partnerNote",
+        "requestStatus",
+        "updatedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Publiczny profil społecznościowy użytkownika DCD (bez danych PII takich jak e-mail, telefon i adres).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "avatarUrl": { "type": "string", "maxLength": 180000 },
+        "bio": { "type": "string", "maxLength": 400 },
+        "commentPolicy": { "type": "string", "enum": ["wszyscy", "tylko_znajomi", "wylaczone"] },
+        "country": { "type": "string", "maxLength": 80 },
+        "region": { "type": "string", "maxLength": 80 },
+        "city": { "type": "string", "maxLength": 80 },
+        "age": { "type": "number" },
+        "birthDateVerified": { "type": "boolean" },
+        "gender": { "type": "string", "enum": ["mezczyzna", "kobieta"] },
+        "visibilityStatus": { "type": "string", "enum": ["online", "busy", "hidden"] },
+        "mapPinEnabled": { "type": "boolean" },
+        "approxLat": { "type": "number" },
+        "approxLng": { "type": "number" },
+        "locationBlurKm": { "type": "number" },
+        "locationDelayedAt": { "type": "string", "maxLength": 40 },
+        "favoriteSpecies": { "type": "string", "maxLength": 80 },
+        "facebookUrl": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "avatarUrl", "bio", "commentPolicy", "createdAt", "updatedAt"]
+    },
+    "UserPhoto": {
+      "title": "UserPhoto",
+      "description": "Zdjęcie w prywatnej galerii użytkownika dostępnej wyłącznie dla właściciela, zaakceptowanych znajomych i administratora.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerName": { "type": "string", "maxLength": 120 },
+        "ownerAvatarUrl": { "type": "string", "maxLength": 180000 },
+        "imageDataUrl": { "type": "string", "maxLength": 450000 },
+        "caption": { "type": "string", "maxLength": 300 },
+        "allowComments": { "type": "boolean" },
+        "speciesTag": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "ownerName", "ownerAvatarUrl", "imageDataUrl", "caption", "allowComments", "createdAt", "updatedAt"]
+    },
+    "PhotoComment": {
+      "title": "PhotoComment",
+      "description": "Komentarz pod zdjęciem w galerii użytkownika.",
+      "type": "object",
+      "properties": {
+        "photoId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "photoOwnerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "maxLength": 120 },
+        "authorAvatarUrl": { "type": "string", "maxLength": 180000 },
+        "text": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["photoId", "photoOwnerUid", "authorUid", "authorName", "authorAvatarUrl", "text", "createdAt"]
+    },
+    "Friendship": {
+      "title": "Friendship",
+      "description": "Relacja znajomości między dwoma użytkownikami DCD (ID = posortowane uidA__uidB).",
+      "type": "object",
+      "properties": {
+        "userA": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userB": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "requesterId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recipientId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "requesterName": { "type": "string", "maxLength": 120 },
+        "recipientName": { "type": "string", "maxLength": 120 },
+        "requesterRealName": { "type": "string", "maxLength": 120 },
+        "recipientRealName": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["pending", "accepted"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userA", "userB", "requesterId", "recipientId", "requesterName", "recipientName", "status", "createdAt", "updatedAt"]
+    },
+    "DirectMessage": {
+      "title": "DirectMessage",
+      "description": "Prywatna wiadomość bezpośrednia między użytkownikami DCD.",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recipientId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderName": { "type": "string", "maxLength": 120 },
+        "recipientName": { "type": "string", "maxLength": 120 },
+        "text": { "type": "string", "maxLength": 1000 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderId", "recipientId", "senderName", "recipientName", "text", "read", "createdAt", "updatedAt"]
+    },
+    "SiteInterfaceConfig": {
+      "title": "SiteInterfaceConfig",
+      "description": "Konfiguracja treści stron, grafik hero i parametrów interfejsu edytowana przez Administratora z pomocą AI.",
+      "type": "object",
+      "properties": {
+        "isPublic": { "type": "boolean" },
+        "heroTitle": { "type": "string", "maxLength": 140 },
+        "heroImageUrl": { "type": "string", "maxLength": 300 },
+        "heroPrimaryCtaLabel": { "type": "string", "maxLength": 50 },
+        "heroSecondaryCtaLabel": { "type": "string", "maxLength": 50 },
+        "marketplaceTitle": { "type": "string", "maxLength": 80 },
+        "phygitalHeading": { "type": "string", "maxLength": 140 },
+        "phygitalSubtitle": { "type": "string", "maxLength": 240 },
+        "aboutHeadline": { "type": "string", "maxLength": 140 },
+        "aboutLead": { "type": "string", "maxLength": 500 },
+        "promoBannerText": { "type": "string", "maxLength": 240 },
+        "showPromoBanner": { "type": "boolean" },
+        "accentColorHex": { "type": "string", "maxLength": 20 },
+        "cardRadiusPx": { "type": "number" },
+        "heroHeightMode": { "type": "string", "enum": ["compact", "standard", "tall"] },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "isPublic",
+        "heroTitle",
+        "heroImageUrl",
+        "heroPrimaryCtaLabel",
+        "heroSecondaryCtaLabel",
+        "marketplaceTitle",
+        "phygitalHeading",
+        "phygitalSubtitle",
+        "aboutHeadline",
+        "aboutLead",
+        "promoBannerText",
+        "showPromoBanner",
+        "accentColorHex",
+        "cardRadiusPx",
+        "heroHeightMode",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "OutreachRecord": {
+      "title": "OutreachRecord",
+      "description": "Rejestr pism, wniosków o zgody/klucze API do ogrodów ZOO i ośrodków badawczych, analiz prawno-księgowych oraz partnerów/sponsorów.",
+      "type": "object",
+      "properties": {
+        "recordType": {
+          "type": "string",
+          "enum": ["zoo_consent", "api_key_request", "research_foundation", "sponsor_partner", "legal_accounting", "ad_campaign"]
+        },
+        "organizationName": { "type": "string", "maxLength": 160 },
+        "countryScope": { "type": "string", "maxLength": 80 },
+        "contactTarget": { "type": "string", "maxLength": 200 },
+        "subject": { "type": "string", "maxLength": 180 },
+        "bodyContent": { "type": "string", "maxLength": 4000 },
+        "language": { "type": "string", "enum": ["pl", "en", "pl_en"] },
+        "status": { "type": "string", "enum": ["draft", "sent", "replied", "approved", "active"] },
+        "apiKeyStatus": { "type": "string", "maxLength": 40 },
+        "notes": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "recordType",
+        "organizationName",
+        "countryScope",
+        "contactTarget",
+        "subject",
+        "bodyContent",
+        "language",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AiDailyUsage": {
+      "title": "AiDailyUsage",
+      "description": "Dzienne zużycie generatora DilloMem AI na użytkownika (ID = uid__YYYYMMDD).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dateKey": { "type": "string", "maxLength": 8, "pattern": "^[0-9]{8}$" },
+        "count": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "dateKey", "count", "updatedAt"]
+    },
+    "UserSubscription": {
+      "title": "UserSubscription",
+      "description": "Plan subskrypcji generatora DilloMem AI i dzienne limity użytkownika (ID = uid).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "planTier": { "type": "string", "enum": ["free", "plus", "pro"] },
+        "status": { "type": "string", "enum": ["active", "pending_upgrade", "cancelled"] },
+        "requestedTier": { "type": "string", "enum": ["free", "plus", "pro"] },
+        "pricePln": { "type": "number" },
+        "dailyLimit": { "type": "number" },
+        "note": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "planTier", "status", "pricePln", "dailyLimit", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Profile użytkowników oraz ich dane kontaktowe i preferencje powiadomień push."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Zaufany rejestr administratorów RBAC."
+    },
+    "/mapSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/MapSettings" },
+      "description": "Globalne ustawienia mapy live i warstwy abstrakcji lokalizacji."
+    },
+    "/reptiles/{reptileId}": {
+      "schema": { "$ref": "#/entities/Reptile" },
+      "description": "Rejestr zaczipowanych gadów na mapie live i w Atlasie ZOO."
+    },
+    "/apiConnectors/{connectorId}": {
+      "schema": { "$ref": "#/entities/ApiConnector" },
+      "description": "Konektory zewnętrznych API ogrodów zoologicznych i instytucji badawczych."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Katalog produktów Marketplace DilloCrocodillo."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Zamówienia klientów Marketplace."
+    },
+    "/phygitalCards/{cardId}": {
+      "schema": { "$ref": "#/entities/PhygitalCard" },
+      "description": "Karty Phygital NFC i cyfrowe paszporty produktów DPP (ID = znormalizowany nfcUid)."
+    },
+    "/brandSpecs/{specId}": {
+      "schema": { "$ref": "#/entities/BrandProductionSpec" },
+      "description": "Stałe parametry loga, szwów, sitodruku, materiałów ekologicznych i kolorów marki DCD."
+    },
+    "/fulfillmentConnectors/{connectorId}": {
+      "schema": { "$ref": "#/entities/FulfillmentConnector" },
+      "description": "Konektory API zewnętrznych szwalni, odlewni, grawerni i dostawców POD."
+    },
+    "/nfcTagDesigns/{designId}": {
+      "schema": { "$ref": "#/entities/NfcTagDesign" },
+      "description": "Projekty metek NFC z parametrami produkcji i certyfikacją konopną/ekologiczną."
+    },
+    "/scoutDiscoveries/{discoveryId}": {
+      "schema": { "$ref": "#/entities/ZooScoutDiscovery" },
+      "description": "Nowe ogrody zoologiczne i rezerwaty znalezione przez agenta pozyskiwania API."
+    },
+    "/guardianPassports/{passportId}": {
+      "schema": { "$ref": "#/entities/GuardianPassport" },
+      "description": "Prywatne paszporty Opiekunów Cyfrowych z dostępem wyłącznie dla opiekuna i platformy."
+    },
+    "/mediaLicenses/{licenseId}": {
+      "schema": { "$ref": "#/entities/MediaLicenseRecord" },
+      "description": "Rejestr zgód wizerunkowych ZOO oraz licencji otwartych CC."
+    },
+    "/daoProposals/{proposalId}": {
+      "schema": { "$ref": "#/entities/DaoProposal" },
+      "description": "Głosowania DAO Conservation na wsparcie wybranego ZOO lub rezerwatu."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLogEntry" },
+      "description": "Dziennik audytu zdarzeń administracyjnych (Admin-only)."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Powiadomienia push/in-app klientów."
+    },
+    "/meta/{docId}": {
+      "schema": { "$ref": "#/entities/MetaSentinel" },
+      "description": "Dokumenty kontrolne inicjalizacji bazy."
+    },
+    "/approvalQueue/{itemId}": {
+      "schema": { "$ref": "#/entities/ApprovalQueueItem" },
+      "description": "Kolejka akceptacji Administratora dla publikacji social media i zleceń szwalni."
+    },
+    "/personalTasks/{taskId}": {
+      "schema": { "$ref": "#/entities/PersonalCreatorTask" },
+      "description": "Lista spraw wymagających kontaktu fizycznego lub nadzoru Twórcy (Admin-only)."
+    },
+    "/zooPartnerEntries/{entryId}": {
+      "schema": { "$ref": "#/entities/ZooPartnerEntry" },
+      "description": "Wpisy partnerskich ogrodów zoologicznych, statusy kamer i przypisane gatunki (Admin-only)."
+    },
+    "/publicProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/PublicProfile" },
+      "description": "Publiczne profile społecznościowe użytkowników bez PII (avatar, bio, preferencje komentarzy)."
+    },
+    "/userPhotos/{photoId}": {
+      "schema": { "$ref": "#/entities/UserPhoto" },
+      "description": "Zdjęcia w galeriach użytkowników z możliwością włączania/wyłączania komentarzy."
+    },
+    "/photoComments/{commentId}": {
+      "schema": { "$ref": "#/entities/PhotoComment" },
+      "description": "Komentarze pod zdjęciami użytkowników."
+    },
+    "/friendships/{friendshipId}": {
+      "schema": { "$ref": "#/entities/Friendship" },
+      "description": "Zaproszenia i relacje znajomych między użytkownikami DCD."
+    },
+    "/directMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/DirectMessage" },
+      "description": "Prywatne wiadomości bezpośrednie między użytkownikami DCD."
+    },
+    "/siteConfig/{configId}": {
+      "schema": { "$ref": "#/entities/SiteInterfaceConfig" },
+      "description": "Globalna konfiguracja tekstów stron, grafik hero i parametrów interfejsu platformy."
+    },
+    "/outreachRecords/{recordId}": {
+      "schema": { "$ref": "#/entities/OutreachRecord" },
+      "description": "Archiwum pism, wniosków o klucze API/zgody, kampanii reklamowych, partnerów i sponsorów (Admin-only)."
+    },
+    "/communityReports/{reportId}": {
+      "schema": {
+        "title": "CommunityReport",
+        "description": "Zgłoszenia profili i naruszeń Regulaminu Społeczności Dillo.",
+        "type": "object",
+        "properties": {
+          "reporterUid": { "type": "string", "maxLength": 128 },
+          "reporterNick": { "type": "string", "maxLength": 120 },
+          "profileIdOrLink": { "type": "string", "maxLength": 240 },
+          "targetUid": { "type": "string", "maxLength": 128 },
+          "reason": { "type": "string", "enum": ["nudes_erotic", "offensive", "copyright_privacy", "other"] },
+          "details": { "type": "string", "maxLength": 600 },
+          "status": { "type": "string", "enum": ["pending", "approved_removed", "dismissed"] },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        },
+        "required": ["reporterUid", "reporterNick", "profileIdOrLink", "reason", "status", "createdAt", "updatedAt"]
+      },
+      "description": "Zgłoszenia naruszeń regulaminu społecznościowego do moderacji."
+    },
+    "/aiDailyUsage/{usageId}": {
+      "schema": { "$ref": "#/entities/AiDailyUsage" },
+      "description": "Licznik dziennych generacji DilloMem AI na użytkownika (ID = uid__YYYYMMDD)."
+    },
+    "/userSubscriptions/{userId}": {
+      "schema": { "$ref": "#/entities/UserSubscription" },
+      "description": "Subskrypcje premium DilloMem AI i zatwierdzane przez administratora dzienne limity."
+    },
+    "/zooReservations/{reservationId}": {
+      "schema": {
+        "title": "ZooReservation",
+        "description": "Rezerwacje biletów i zapisane plany wycieczek w Cyfrowym Ogrodzie ZOO (Atlas ZOO).",
+        "type": "object",
+        "properties": {
+          "reservationCode": { "type": "string", "maxLength": 40 },
+          "userId": { "type": "string", "maxLength": 128 },
+          "zooId": { "type": "string", "maxLength": 80 },
+          "zooName": { "type": "string", "maxLength": 160 },
+          "city": { "type": "string", "maxLength": 80 },
+          "country": { "type": "string", "maxLength": 80 },
+          "bookingType": { "type": "string", "enum": ["ticket", "tour_plan"] },
+          "visitDate": { "type": "string", "maxLength": 20 },
+          "timeSlot": { "type": "string", "maxLength": 20 },
+          "visitorsCount": { "type": "number" },
+          "totalPln": { "type": "number" },
+          "ticketSummary": { "type": "string", "maxLength": 300 },
+          "tourType": { "type": "string", "enum": ["rodzinna", "szkolna", "fotograficzna", "vip_backstage"] },
+          "tourStops": { "type": "array", "description": "Do 10 punktów harmonogramu wycieczki." },
+          "phygitalDiscountApplied": { "type": "boolean" },
+          "visitorName": { "type": "string", "maxLength": 120 },
+          "visitorEmail": { "type": "string", "maxLength": 160 },
+          "notes": { "type": "string", "maxLength": 400 },
+          "status": { "type": "string", "enum": ["confirmed", "planned", "cancelled"] },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        },
+        "required": [
+          "reservationCode", "userId", "zooId", "zooName", "city", "country",
+          "bookingType", "visitDate", "timeSlot", "visitorsCount", "totalPln",
+          "status", "createdAt", "updatedAt"
+        ]
+      },
+      "description": "Rezerwacje biletów wstępu i plany wycieczek użytkowników dla partnerskich ogrodów ZOO."
+    }
+  }
+}

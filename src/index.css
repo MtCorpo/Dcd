@@ -1,0 +1,132 @@
+@import "tailwindcss";
+
+@theme {
+  --font-stencil: "Saira Stencil One", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Saira", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Saira", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-canvas: #0B0A07;
+  --color-surface: #15120C;
+  --color-surface-elevated: #1E1A11;
+  --color-hairline: #332C1D;
+  --color-hairline-strong: #4D422B;
+  --color-ink: #F5EFE0;
+  --color-ink-sand: #E4CA86;
+  --color-ink-muted: #B4AA8C;
+  --color-ink-subtle: #8C8266;
+  --color-accent: #DFB85B;
+  --color-accent-hover: #ECC972;
+  --color-accent-ink: #0B0A07;
+  --color-exsitu: #38BDF8;
+  --color-insitu: #F59E0B;
+}
+
+@layer base {
+  html {
+    background-color: #0B0A07;
+    color: #F5EFE0;
+    font-family: var(--font-sans);
+    letter-spacing: 0.01em;
+    scroll-behavior: smooth;
+  }
+
+  h1 {
+    font-family: var(--font-stencil);
+    font-weight: 400;
+    text-wrap: balance;
+  }
+
+  h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  button, a, select, input, textarea {
+    outline-color: #DFB85B;
+  }
+
+  :focus-visible {
+    outline: 2px solid #DFB85B;
+    outline-offset: 2px;
+  }
+}
+
+.font-stencil {
+  font-family: var(--font-stencil);
+  font-weight: 400;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Crisp warm framing for full-bleed sunset DCD graphic */
+.brand-logo-blend {
+  filter: contrast(1.04) saturate(1.04);
+}
+
+/* Custom sleek warm obsidian & bronze scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0B0A07;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #3B3221;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #615133;
+}
+
+@keyframes nfcScanPulse {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.7;
+  }
+  70% {
+    transform: scale(1.22);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.22);
+    opacity: 0;
+  }
+}
+
+.nfc-ring {
+  animation: nfcScanPulse 1.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .nfc-ring {
+    animation: none;
+    opacity: 0.35;
+  }
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #090B09 !important;
+  }
+  .brand-logo-blend {
+    filter: none;
+    mix-blend-mode: normal;
+  }
+  .brand-logo-frame {
+    background-color: #141812 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}

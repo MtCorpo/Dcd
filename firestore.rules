@@ -1,0 +1,1789 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Core Security Primitives
+    // -------------------------------------------------------------------------
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isStringBounded(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isOptionalStringBounded(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isStringListBounded(val, maxItems) {
+      return val is list && val.size() <= maxItems && (val.size() == 0 || (val[0] is string && val[0].size() <= 300));
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'rec.global2@gmail.com'
+        || request.auth.token.email == 'dillocrocodillo@gmail.com'
+      );
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (isVerified() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    // -------------------------------------------------------------------------
+    // Entity Validation Blueprints (synchronized with firebase-blueprint.json)
+    // -------------------------------------------------------------------------
+    function isValidUserProfile(data, uid) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'role', 'pushEnabled', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'firstName', 'lastName', 'photoURL', 'role', 'pushEnabled', 'phone', 'shippingAddress', 'facebookUrl', 'country', 'region', 'city', 'birthDate', 'birthDateVerified', 'gender', 'communityRulesAccepted', 'communityRulesAcceptedAt', 'createdAt', 'updatedAt'])
+        && data.uid == uid
+        && isValidId(data.uid)
+        && isStringBounded(data.email, 3, 160)
+        && isStringBounded(data.displayName, 1, 120)
+        && isOptionalStringBounded(data, 'firstName', 80)
+        && isOptionalStringBounded(data, 'lastName', 80)
+        && isOptionalStringBounded(data, 'photoURL', 500)
+        && (data.role == 'admin' || data.role == 'client')
+        && data.pushEnabled is bool
+        && isOptionalStringBounded(data, 'phone', 40)
+        && isOptionalStringBounded(data, 'shippingAddress', 300)
+        && isOptionalStringBounded(data, 'facebookUrl', 300)
+        && isOptionalStringBounded(data, 'country', 80)
+        && isOptionalStringBounded(data, 'region', 80)
+        && isOptionalStringBounded(data, 'city', 80)
+        && isOptionalStringBounded(data, 'birthDate', 20)
+        && (!('birthDateVerified' in data) || data.birthDateVerified is bool)
+        && (!('gender' in data) || data.gender in ['mezczyzna', 'kobieta'])
+        && (!('communityRulesAccepted' in data) || data.communityRulesAccepted is bool)
+        && isOptionalStringBounded(data, 'communityRulesAcceptedAt', 40)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCommunityReport(data) {
+      return data.keys().hasAll([
+          'reporterUid', 'reporterNick', 'profileIdOrLink', 'reason', 'status',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'reporterUid', 'reporterNick', 'profileIdOrLink', 'targetUid', 'reason', 'details',
+          'status', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.reporterUid)
+        && isStringBounded(data.reporterNick, 1, 120)
+        && isStringBounded(data.profileIdOrLink, 1, 240)
+        && isOptionalStringBounded(data, 'targetUid', 128)
+        && data.reason in ['nudes_erotic', 'offensive', 'copyright_privacy', 'other']
+        && isOptionalStringBounded(data, 'details', 600)
+        && data.status in ['pending', 'approved_removed', 'dismissed']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminRecord(data, uid) {
+      return data.keys().hasAll(['uid', 'email', 'grantedBy', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'email', 'grantedBy', 'createdAt'])
+        && data.uid == uid
+        && isValidId(data.uid)
+        && isStringBounded(data.email, 3, 160)
+        && isStringBounded(data.grantedBy, 1, 128)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidMapSettings(data) {
+      return data.keys().hasAll(['isPublic', 'blurEnabled', 'blurRadiusKm', 'inSituDelayHours', 'maskExactCoordsForClients', 'sandboxApiEnabled', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly(['isPublic', 'blurEnabled', 'blurRadiusKm', 'inSituDelayHours', 'maskExactCoordsForClients', 'sandboxApiEnabled', 'updatedBy', 'updatedAt'])
+        && data.isPublic is bool
+        && data.blurEnabled is bool
+        && data.blurRadiusKm is number && data.blurRadiusKm >= 1 && data.blurRadiusKm <= 150
+        && data.inSituDelayHours is number && data.inSituDelayHours >= 0 && data.inSituDelayHours <= 720
+        && data.maskExactCoordsForClients is bool
+        && data.sandboxApiEnabled is bool
+        && isStringBounded(data.updatedBy, 1, 128)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidReptile(data) {
+      return data.keys().hasAll([
+          'code', 'name', 'speciesPl', 'speciesLatin', 'speciesGroup', 'habitatType',
+          'institutionName', 'connectorId', 'country', 'regionLabel', 'lat', 'lng',
+          'isSensitive', 'citesStatus', 'microchipId', 'delayHours', 'shortSummary',
+          'isPublic', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'code', 'name', 'speciesPl', 'speciesLatin', 'speciesGroup', 'habitatType',
+          'institutionName', 'connectorId', 'country', 'regionLabel', 'lat', 'lng',
+          'isSensitive', 'citesStatus', 'microchipId', 'delayHours', 'shortSummary',
+          'isPublic', 'sandboxLengthCm', 'sandboxWeightKg', 'sandboxSex',
+          'sandboxAgeYears', 'sandboxWaterTempC', 'sandboxHealthStatus',
+          'sandboxFieldNote', 'sandboxImageUrl', 'sandboxCameraLabel',
+          'vitalityScore', 'powerScore', 'agilityScore', 'speedScore',
+          'guardianProfitSharePct', 'supportCounterPln', 'streamUrl',
+          'lastFeedingNote', 'expeditionEligible',
+          'lineage', 'historyBio', 'relativesOrOffspring', 'galleryImages', 'popularZooSpecies',
+          'createdAt', 'updatedAt'
+        ])
+        && isStringBounded(data.code, 2, 40)
+        && isStringBounded(data.name, 1, 100)
+        && isStringBounded(data.speciesPl, 2, 120)
+        && isStringBounded(data.speciesLatin, 2, 120)
+        && data.speciesGroup in ['krokodyle', 'kajmany', 'aligatory', 'gawiale']
+        && data.habitatType in ['ex-situ', 'in-situ']
+        && isStringBounded(data.institutionName, 2, 160)
+        && isStringBounded(data.connectorId, 1, 64)
+        && isStringBounded(data.country, 2, 80)
+        && isStringBounded(data.regionLabel, 2, 120)
+        && data.lat is number && data.lat >= -90 && data.lat <= 90
+        && data.lng is number && data.lng >= -180 && data.lng <= 180
+        && data.isSensitive is bool
+        && data.citesStatus in ['CITES I', 'CITES II', 'IUCN CR', 'IUCN VU', 'IUCN LC']
+        && isStringBounded(data.microchipId, 3, 64)
+        && data.delayHours is number && data.delayHours >= 0 && data.delayHours <= 720
+        && isStringBounded(data.shortSummary, 4, 400)
+        && data.isPublic is bool
+        && (!('sandboxLengthCm' in data) || (data.sandboxLengthCm is number && data.sandboxLengthCm >= 10 && data.sandboxLengthCm <= 900))
+        && (!('sandboxWeightKg' in data) || (data.sandboxWeightKg is number && data.sandboxWeightKg >= 0 && data.sandboxWeightKg <= 1500))
+        && isOptionalStringBounded(data, 'sandboxSex', 24)
+        && (!('sandboxAgeYears' in data) || (data.sandboxAgeYears is number && data.sandboxAgeYears >= 0 && data.sandboxAgeYears <= 150))
+        && (!('sandboxWaterTempC' in data) || (data.sandboxWaterTempC is number && data.sandboxWaterTempC >= -5 && data.sandboxWaterTempC <= 50))
+        && isOptionalStringBounded(data, 'sandboxHealthStatus', 80)
+        && isOptionalStringBounded(data, 'sandboxFieldNote', 500)
+        && isOptionalStringBounded(data, 'sandboxImageUrl', 300)
+        && isOptionalStringBounded(data, 'sandboxCameraLabel', 100)
+        && (!('vitalityScore' in data) || (data.vitalityScore is number && data.vitalityScore >= 0 && data.vitalityScore <= 100))
+        && (!('powerScore' in data) || (data.powerScore is number && data.powerScore >= 0 && data.powerScore <= 100))
+        && (!('agilityScore' in data) || (data.agilityScore is number && data.agilityScore >= 0 && data.agilityScore <= 100))
+        && (!('speedScore' in data) || (data.speedScore is number && data.speedScore >= 0 && data.speedScore <= 100))
+        && (!('guardianProfitSharePct' in data) || (data.guardianProfitSharePct is number && data.guardianProfitSharePct >= 10 && data.guardianProfitSharePct <= 15))
+        && (!('supportCounterPln' in data) || (data.supportCounterPln is number && data.supportCounterPln >= 0 && data.supportCounterPln <= 10000000))
+        && isOptionalStringBounded(data, 'streamUrl', 300)
+        && isOptionalStringBounded(data, 'lastFeedingNote', 300)
+        && (!('expeditionEligible' in data) || data.expeditionEligible is bool)
+        && isOptionalStringBounded(data, 'lineage', 240)
+        && isOptionalStringBounded(data, 'historyBio', 500)
+        && (!('relativesOrOffspring' in data) || isStringListBounded(data.relativesOrOffspring, 10))
+        && (!('galleryImages' in data) || isStringListBounded(data.galleryImages, 6))
+        && (!('popularZooSpecies' in data) || isStringListBounded(data.popularZooSpecies, 8))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidApiConnector(data) {
+      return data.keys().hasAll([
+          'name', 'institutionType', 'endpointUrl', 'authMode', 'status',
+          'syncIntervalMin', 'lastMessage', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'name', 'institutionType', 'endpointUrl', 'authMode', 'status',
+          'syncIntervalMin', 'lastLatencyMs', 'lastMessage', 'lastTestedAt',
+          'createdAt', 'updatedAt'
+        ])
+        && isStringBounded(data.name, 2, 140)
+        && data.institutionType in ['zoo', 'wildlife']
+        && isStringBounded(data.endpointUrl, 0, 300)
+        && data.authMode in ['none', 'bearer_header', 'api_key_header']
+        && data.status in ['disconnected', 'sandbox', 'connected', 'error']
+        && data.syncIntervalMin is number && data.syncIntervalMin >= 1 && data.syncIntervalMin <= 1440
+        && (!('lastLatencyMs' in data) || (data.lastLatencyMs is number && data.lastLatencyMs >= 0 && data.lastLatencyMs <= 60000))
+        && isStringBounded(data.lastMessage, 0, 300)
+        && isOptionalStringBounded(data, 'lastTestedAt', 40)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidProduct(data) {
+      return data.keys().hasAll([
+          'sku', 'name', 'category', 'dropName', 'pricePln', 'stock', 'variants',
+          'imageUrl', 'description', 'materials', 'includesPhygitalNfc',
+          'featured', 'isActive', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'sku', 'name', 'category', 'subCategory', 'genderAge', 'collection',
+          'dropName', 'pricePln', 'price30cm', 'price40cm', 'price200cm',
+          'stock', 'variants', 'imageUrl', 'imageCrop', 'gallery',
+          'description', 'presentationCopy', 'materials', 'labelMeta',
+          'seamSpec', 'ecoCertification', 'blockchainCertHash', 'memcoinTicker',
+          'memcoinBonusAmount', 'patronageSharePct', 'techPack3dSpec',
+          'supplierApiKey', 'fulfillmentProvider',
+          'paintColor', 'paintUsage', 'includesPhygitalNfc', 'linkedReptileCode',
+          'featured', 'isActive', 'createdAt', 'updatedAt'
+        ])
+        && isStringBounded(data.sku, 2, 40)
+        && isStringBounded(data.name, 2, 140)
+        && data.category in [
+          'koszulki', 'bluzy', 'kurtki', 'spodnie', 'czapki', 'streetwear',
+          'maskotki', 'figurki_3d', 'militaria', 'farby_spraye', 'akcesoria',
+          'akcesoria_palacze', 'upominki', 'phygital'
+        ]
+        && isOptionalStringBounded(data, 'subCategory', 80)
+        && (!('genderAge' in data) || data.genderAge in ['men', 'women', 'kids', 'unisex'])
+        && isOptionalStringBounded(data, 'collection', 80)
+        && isStringBounded(data.dropName, 1, 80)
+        && data.pricePln is number && data.pricePln >= 1 && data.pricePln <= 100000
+        && (!('price30cm' in data) || (data.price30cm is number && data.price30cm >= 1 && data.price30cm <= 100000))
+        && (!('price40cm' in data) || (data.price40cm is number && data.price40cm >= 1 && data.price40cm <= 100000))
+        && (!('price200cm' in data) || (data.price200cm is number && data.price200cm >= 1 && data.price200cm <= 100000))
+        && data.stock is number && data.stock >= 0 && data.stock <= 100000
+        && data.variants is list && data.variants.size() >= 1 && data.variants.size() <= 10
+        && data.variants[0] is string && data.variants[0].size() <= 60
+        && isStringBounded(data.imageUrl, 1, 300)
+        && (!('imageCrop' in data) || data.imageCrop in ['none', 'tl', 'tr', 'bl', 'br'])
+        && (!('gallery' in data) || isStringListBounded(data.gallery, 6))
+        && isStringBounded(data.description, 4, 800)
+        && isOptionalStringBounded(data, 'presentationCopy', 600)
+        && isStringBounded(data.materials, 1, 240)
+        && isOptionalStringBounded(data, 'labelMeta', 160)
+        && isOptionalStringBounded(data, 'seamSpec', 240)
+        && isOptionalStringBounded(data, 'ecoCertification', 160)
+        && isOptionalStringBounded(data, 'blockchainCertHash', 140)
+        && isOptionalStringBounded(data, 'memcoinTicker', 24)
+        && (!('memcoinBonusAmount' in data) || (data.memcoinBonusAmount is number && data.memcoinBonusAmount >= 0 && data.memcoinBonusAmount <= 1000000))
+        && (!('patronageSharePct' in data) || (data.patronageSharePct is number && data.patronageSharePct >= 0 && data.patronageSharePct <= 50))
+        && isOptionalStringBounded(data, 'techPack3dSpec', 600)
+        && isOptionalStringBounded(data, 'supplierApiKey', 80)
+        && (!('fulfillmentProvider' in data) || data.fulfillmentProvider in [
+          'api_sewing_pod', 'api_militaria_survival', 'api_streetwear_core',
+          'api_paints_sprays', 'api_streetwear_accessories',
+          'api_smoker_accessories', 'api_3d_toys_nfc'
+        ])
+        && isOptionalStringBounded(data, 'paintColor', 60)
+        && isOptionalStringBounded(data, 'paintUsage', 80)
+        && data.includesPhygitalNfc is bool
+        && isOptionalStringBounded(data, 'linkedReptileCode', 40)
+        && data.featured is bool
+        && data.isActive is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidOrder(data) {
+      return data.keys().hasAll([
+          'orderNumber', 'userId', 'customerName', 'customerEmail', 'customerPhone',
+          'shippingAddress', 'paymentMethod', 'paymentMode', 'paymentRef',
+          'status', 'totalPln', 'itemsSummary', 'trackingCode', 'issuedNfcCodes',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'orderNumber', 'userId', 'customerName', 'customerEmail', 'customerPhone',
+          'shippingAddress', 'paymentMethod', 'paymentMode', 'paymentRef',
+          'status', 'totalPln', 'patronageAmountPln', 'itemsSummary', 'trackingCode', 'issuedNfcCodes',
+          'createdAt', 'updatedAt'
+        ])
+        && isStringBounded(data.orderNumber, 4, 40)
+        && isValidId(data.userId)
+        && isStringBounded(data.customerName, 2, 120)
+        && isStringBounded(data.customerEmail, 3, 160)
+        && isStringBounded(data.customerPhone, 5, 40)
+        && isStringBounded(data.shippingAddress, 5, 300)
+        && data.paymentMethod in ['card', 'blik', 'p24', 'apple_pay']
+        && data.paymentMode in ['test_gateway', 'stripe_checkout']
+        && isStringBounded(data.paymentRef, 3, 120)
+        && data.status in ['pending', 'paid', 'packed', 'shipped', 'delivered', 'cancelled']
+        && data.totalPln is number && data.totalPln >= 1 && data.totalPln <= 500000
+        && (!('patronageAmountPln' in data) || (data.patronageAmountPln is number && data.patronageAmountPln >= 0 && data.patronageAmountPln <= 250000))
+        && data.itemsSummary is list && data.itemsSummary.size() >= 1 && data.itemsSummary.size() <= 20
+        && data.itemsSummary[0] is string && data.itemsSummary[0].size() <= 240
+        && isStringBounded(data.trackingCode, 0, 80)
+        && isStringListBounded(data.issuedNfcCodes, 10)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPhygitalCard(data) {
+      return data.keys().hasAll([
+          'nfcUid', 'serialNumber', 'title', 'edition', 'dropName', 'productName',
+          'productSku', 'linkedReptileCode', 'linkedReptileName', 'dppHash',
+          'materialSpec', 'originBatch', 'imageUrl', 'status', 'ownerId',
+          'ownerName', 'claimedAt', 'transferCount', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'nfcUid', 'serialNumber', 'title', 'edition', 'dropName', 'productName',
+          'productSku', 'linkedReptileCode', 'linkedReptileName', 'dppHash',
+          'blockchainTwinHash', 'hempEcoCertCode', 'memcoinAllocation',
+          'materialSpec', 'originBatch', 'imageUrl', 'status', 'ownerId',
+          'ownerName', 'claimedAt', 'transferCount', 'createdAt', 'updatedAt'
+        ])
+        && isStringBounded(data.nfcUid, 4, 64) && data.nfcUid.matches('^[A-Z0-9\\-]+$')
+        && isStringBounded(data.serialNumber, 2, 40)
+        && isStringBounded(data.title, 2, 140)
+        && data.edition in ['Standard', 'Limitowana', 'Kolekcjonerska', 'Założycielska']
+        && isStringBounded(data.dropName, 1, 80)
+        && isStringBounded(data.productName, 2, 140)
+        && isStringBounded(data.productSku, 2, 40)
+        && isStringBounded(data.linkedReptileCode, 0, 40)
+        && isStringBounded(data.linkedReptileName, 0, 100)
+        && isStringBounded(data.dppHash, 8, 128)
+        && isOptionalStringBounded(data, 'blockchainTwinHash', 140)
+        && isOptionalStringBounded(data, 'hempEcoCertCode', 120)
+        && (!('memcoinAllocation' in data) || (data.memcoinAllocation is number && data.memcoinAllocation >= 0 && data.memcoinAllocation <= 1000000))
+        && isStringBounded(data.materialSpec, 2, 200)
+        && isStringBounded(data.originBatch, 2, 100)
+        && isStringBounded(data.imageUrl, 1, 300)
+        && data.status in ['unclaimed', 'active', 'revoked']
+        && isStringBounded(data.ownerId, 0, 128)
+        && isStringBounded(data.ownerName, 0, 120)
+        && isStringBounded(data.claimedAt, 0, 40)
+        && data.transferCount is number && data.transferCount >= 0 && data.transferCount <= 1000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBrandSpec(data) {
+      return data.keys().hasAll([
+          'brandCode', 'logoUrl', 'printMethod', 'materialBase', 'ecoCertification',
+          'stitchSpacingMm', 'logoOffsetFromSeamMm', 'dimensionTemplate',
+          'primaryColorHex', 'secondaryColorHex', 'accentColorHex', 'pantoneNotes',
+          'updatedBy', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'brandCode', 'logoUrl', 'printMethod', 'materialBase', 'ecoCertification',
+          'stitchSpacingMm', 'logoOffsetFromSeamMm', 'dimensionTemplate',
+          'primaryColorHex', 'secondaryColorHex', 'accentColorHex', 'pantoneNotes',
+          'updatedBy', 'updatedAt'
+        ])
+        && isStringBounded(data.brandCode, 2, 32)
+        && isStringBounded(data.logoUrl, 1, 300)
+        && data.printMethod in ['sitodruk', 'haft', 'sublimacja', 'tloczenie_3d', 'grawer_laser']
+        && isStringBounded(data.materialBase, 2, 200)
+        && isStringBounded(data.ecoCertification, 2, 160)
+        && data.stitchSpacingMm is number && data.stitchSpacingMm >= 0.5 && data.stitchSpacingMm <= 20
+        && data.logoOffsetFromSeamMm is number && data.logoOffsetFromSeamMm >= 1 && data.logoOffsetFromSeamMm <= 200
+        && isStringBounded(data.dimensionTemplate, 2, 400)
+        && isStringBounded(data.primaryColorHex, 4, 20)
+        && isStringBounded(data.secondaryColorHex, 4, 20)
+        && isStringBounded(data.accentColorHex, 4, 20)
+        && isStringBounded(data.pantoneNotes, 0, 200)
+        && isStringBounded(data.updatedBy, 1, 128)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidFulfillmentConnector(data) {
+      return data.keys().hasAll([
+          'providerKey', 'name', 'partnerFactory', 'craftType', 'ecoCertified',
+          'certCode', 'endpointUrl', 'authMode', 'status', 'lastMessage',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'providerKey', 'name', 'partnerFactory', 'craftType', 'ecoCertified',
+          'certCode', 'blockchainAuditHash', 'endpointUrl', 'authMode', 'status',
+          'lastMessage', 'lastBatchRef', 'createdAt', 'updatedAt'
+        ])
+        && data.providerKey in [
+          'api_sewing_pod', 'api_militaria_survival', 'api_streetwear_core',
+          'api_paints_sprays', 'api_streetwear_accessories',
+          'api_smoker_accessories', 'api_3d_toys_nfc'
+        ]
+        && isStringBounded(data.name, 2, 140)
+        && isStringBounded(data.partnerFactory, 2, 160)
+        && data.craftType in ['szwalnia', 'odlewnia', 'grawernia', 'tlocznia', 'pod', 'dystrybutor']
+        && data.ecoCertified is bool
+        && isStringBounded(data.certCode, 2, 120)
+        && isOptionalStringBounded(data, 'blockchainAuditHash', 140)
+        && isStringBounded(data.endpointUrl, 0, 300)
+        && data.authMode in ['none', 'bearer_header', 'api_key_header']
+        && data.status in ['disconnected', 'sandbox', 'connected', 'error']
+        && isStringBounded(data.lastMessage, 0, 300)
+        && isOptionalStringBounded(data, 'lastBatchRef', 80)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidNfcTagDesign(data) {
+      return data.keys().hasAll([
+          'designCode', 'title', 'chipModel', 'craftTechnique', 'partnerFactory',
+          'fulfillmentProvider', 'ecoMaterialCert', 'seamOffsetMm', 'lockedBrandColors',
+          'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'designCode', 'title', 'chipModel', 'craftTechnique', 'partnerFactory',
+          'fulfillmentProvider', 'ecoMaterialCert', 'blockchainCertHash', 'seamOffsetMm',
+          'lockedBrandColors', 'status', 'lastOrderRef', 'createdAt', 'updatedAt'
+        ])
+        && isStringBounded(data.designCode, 2, 48)
+        && isStringBounded(data.title, 2, 140)
+        && data.chipModel in ['NTAG 424 DNA', 'NTAG 216', 'MIFARE Ultralight']
+        && data.craftTechnique in ['grawer_laserowy', 'tloczenie_3d', 'odlew_mosiezny', 'tkana_metka_konopna']
+        && isStringBounded(data.partnerFactory, 2, 160)
+        && data.fulfillmentProvider in [
+          'api_sewing_pod', 'api_militaria_survival', 'api_streetwear_core',
+          'api_paints_sprays', 'api_streetwear_accessories',
+          'api_smoker_accessories', 'api_3d_toys_nfc'
+        ]
+        && isStringBounded(data.ecoMaterialCert, 2, 160)
+        && isOptionalStringBounded(data, 'blockchainCertHash', 140)
+        && data.seamOffsetMm is number && data.seamOffsetMm >= 1 && data.seamOffsetMm <= 200
+        && isStringBounded(data.lockedBrandColors, 4, 120)
+        && data.status in ['draft', 'sent_to_foundry', 'approved']
+        && isOptionalStringBounded(data, 'lastOrderRef', 80)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidZooScoutDiscovery(data) {
+      return data.keys().hasAll([
+          'institutionName', 'country', 'habitatType', 'targetSpecies',
+          'apiReadinessNote', 'suggestedEndpoint', 'contactChannel',
+          'status', 'discoveredAt', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'institutionName', 'country', 'habitatType', 'targetSpecies',
+          'apiReadinessNote', 'suggestedEndpoint', 'contactChannel',
+          'status', 'discoveredAt', 'createdAt', 'updatedAt'
+        ])
+        && isStringBounded(data.institutionName, 2, 160)
+        && isStringBounded(data.country, 2, 80)
+        && data.habitatType in ['zoo', 'wildlife']
+        && isStringBounded(data.targetSpecies, 2, 160)
+        && isStringBounded(data.apiReadinessNote, 2, 360)
+        && isStringBounded(data.suggestedEndpoint, 0, 300)
+        && isStringBounded(data.contactChannel, 2, 180)
+        && data.status in ['discovered', 'contacted', 'api_linked', 'archived']
+        && isStringBounded(data.discoveredAt, 4, 40)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidGuardianPassport(data) {
+      return data.keys().hasAll([
+          'passportCode', 'guardianUserId', 'guardianName', 'reptileCode',
+          'reptileName', 'speciesPl', 'donationPln', 'dropSupportPct', 'dppHash',
+          'lastFeedingUpdate', 'lastHealthUpdate', 'expeditionStatus', 'tier',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'passportCode', 'guardianUserId', 'guardianName', 'reptileCode',
+          'reptileName', 'speciesPl', 'donationPln', 'dropSupportPct', 'dppHash',
+          'lastFeedingUpdate', 'lastHealthUpdate', 'expeditionStatus', 'tier',
+          'createdAt', 'updatedAt'
+        ])
+        && isStringBounded(data.passportCode, 4, 48)
+        && isValidId(data.guardianUserId)
+        && isStringBounded(data.guardianName, 1, 120)
+        && isStringBounded(data.reptileCode, 2, 40)
+        && isStringBounded(data.reptileName, 1, 100)
+        && isStringBounded(data.speciesPl, 2, 120)
+        && data.donationPln is number && data.donationPln >= 5 && data.donationPln <= 100000
+        && data.dropSupportPct is number && data.dropSupportPct >= 10 && data.dropSupportPct <= 15
+        && isStringBounded(data.dppHash, 8, 128)
+        && isStringBounded(data.lastFeedingUpdate, 2, 400)
+        && isStringBounded(data.lastHealthUpdate, 2, 400)
+        && data.expeditionStatus in ['kwalifikacja', 'zaproszony', 'ambasador_vip']
+        && data.tier in ['Opiekun Brązowy', 'Opiekun Srebrny', 'Opiekun Globalny']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMediaLicense(data) {
+      return data.keys().hasAll([
+          'title', 'sourceProvider', 'licenseType', 'attributionAuthor',
+          'consentDocRef', 'validUntil', 'attributionRequired', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'sourceProvider', 'licenseType', 'attributionAuthor',
+          'consentDocRef', 'validUntil', 'attributionRequired', 'linkedReptileCode',
+          'createdAt', 'updatedAt'
+        ])
+        && isStringBounded(data.title, 2, 140)
+        && data.sourceProvider in ['ZOO_Partner', 'iNaturalist', 'Wikimedia', 'GBIF', 'Studio_DCD']
+        && isStringBounded(data.licenseType, 2, 80)
+        && isStringBounded(data.attributionAuthor, 1, 140)
+        && isStringBounded(data.consentDocRef, 2, 120)
+        && isStringBounded(data.validUntil, 4, 40)
+        && data.attributionRequired is bool
+        && isOptionalStringBounded(data, 'linkedReptileCode', 40)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDaoProposal(data) {
+      return data.keys().hasAll([
+          'title', 'institutionName', 'quarterLabel', 'budgetPln',
+          'votesCount', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'institutionName', 'quarterLabel', 'budgetPln',
+          'votesCount', 'status', 'createdAt', 'updatedAt'
+        ])
+        && isStringBounded(data.title, 2, 140)
+        && isStringBounded(data.institutionName, 2, 160)
+        && isStringBounded(data.quarterLabel, 2, 32)
+        && data.budgetPln is number && data.budgetPln >= 100 && data.budgetPln <= 1000000
+        && data.votesCount is number && data.votesCount >= 0 && data.votesCount <= 1000000
+        && data.status in ['active', 'closed']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().hasAll(['actorEmail', 'action', 'targetType', 'targetId', 'summary', 'createdAt'])
+        && data.keys().hasOnly(['actorEmail', 'action', 'targetType', 'targetId', 'summary', 'createdAt'])
+        && isStringBounded(data.actorEmail, 3, 160)
+        && isStringBounded(data.action, 2, 80)
+        && isStringBounded(data.targetType, 2, 64)
+        && isStringBounded(data.targetId, 1, 80)
+        && isStringBounded(data.summary, 2, 320)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasAll(['userId', 'title', 'body', 'orderNumber', 'type', 'read', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'title', 'body', 'orderNumber', 'type', 'read', 'createdAt', 'updatedAt'])
+        && isValidId(data.userId)
+        && isStringBounded(data.title, 1, 140)
+        && isStringBounded(data.body, 1, 400)
+        && isStringBounded(data.orderNumber, 0, 40)
+        && data.type in ['order_status', 'payment', 'phygital', 'api_alert', 'guardian_care', 'friend_photo']
+        && data.read is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMetaSentinel(data) {
+      return data.keys().hasAll(['seeded', 'version', 'createdAt'])
+        && data.keys().hasOnly(['seeded', 'version', 'createdAt'])
+        && data.seeded is bool
+        && isStringBounded(data.version, 1, 32)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidApprovalQueueItem(data) {
+      return data.keys().hasAll(['itemType', 'channel', 'title', 'content', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'itemType', 'channel', 'title', 'content', 'linkedSku',
+          'imageUrl', 'marginPct', 'zeroOverproduction', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.itemType in ['social_post', 'product_draft', 'factory_order', 'document_letter']
+        && isStringBounded(data.channel, 2, 64)
+        && isStringBounded(data.title, 2, 160)
+        && isStringBounded(data.content, 2, 1200)
+        && isOptionalStringBounded(data, 'linkedSku', 40)
+        && isOptionalStringBounded(data, 'imageUrl', 300)
+        && (!('marginPct' in data) || (data.marginPct is number && data.marginPct >= 0 && data.marginPct <= 100))
+        && (!('zeroOverproduction' in data) || data.zeroOverproduction is bool)
+        && data.status in ['pending_admin', 'approved', 'rejected']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPersonalCreatorTask(data) {
+      return data.keys().hasAll([
+          'category', 'title', 'counterpart', 'contactInfo', 'summary',
+          'dueDate', 'requiresPhysicalContact', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'category', 'title', 'counterpart', 'contactInfo', 'summary',
+          'dueDate', 'requiresPhysicalContact', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.category in ['urzad', 'klient', 'partner_zoo_szwalnia', 'osobiste']
+        && isStringBounded(data.title, 2, 160)
+        && isStringBounded(data.counterpart, 2, 160)
+        && isStringBounded(data.contactInfo, 2, 200)
+        && isStringBounded(data.summary, 2, 600)
+        && isStringBounded(data.dueDate, 4, 40)
+        && data.requiresPhysicalContact is bool
+        && data.status in ['do_zalatwienia', 'w_toku', 'zakonczone']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidZooPartnerEntry(data) {
+      return data.keys().hasAll([
+          'zooId', 'zooName', 'city', 'country', 'worldRegion',
+          'cameraStatus', 'cameraUrl', 'cameraLabel', 'assignedSpecies',
+          'partnerNote', 'requestStatus', 'updatedBy', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'zooId', 'zooName', 'city', 'country', 'worldRegion',
+          'cameraStatus', 'cameraUrl', 'cameraLabel', 'assignedSpecies',
+          'partnerNote', 'requestStatus', 'updatedBy', 'createdAt', 'updatedAt'
+        ])
+        && isStringBounded(data.zooId, 2, 80)
+        && isStringBounded(data.zooName, 2, 160)
+        && isStringBounded(data.city, 1, 80)
+        && isStringBounded(data.country, 2, 80)
+        && data.worldRegion in [
+          'Polska', 'Europa', 'Ameryka Północna', 'Ameryka Południowa',
+          'Azja', 'Afryka', 'Australia i Oceania'
+        ]
+        && data.cameraStatus in ['online', 'external_portal', 'maintenance', 'planned']
+        && isStringBounded(data.cameraUrl, 0, 300)
+        && isStringBounded(data.cameraLabel, 0, 120)
+        && isStringListBounded(data.assignedSpecies, 25)
+        && isStringBounded(data.partnerNote, 0, 800)
+        && data.requestStatus in ['nowy', 'w_analizie', 'zatwierdzony', 'archiwalny']
+        && isStringBounded(data.updatedBy, 1, 128)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPublicProfile(data, uid) {
+      return data.keys().hasAll(['uid', 'displayName', 'avatarUrl', 'bio', 'commentPolicy', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'avatarUrl', 'bio', 'commentPolicy',
+          'country', 'region', 'city', 'age', 'birthDateVerified', 'gender',
+          'visibilityStatus', 'mapPinEnabled', 'approxLat', 'approxLng', 'locationBlurKm', 'locationDelayedAt',
+          'favoriteSpecies', 'facebookUrl', 'createdAt', 'updatedAt'
+        ])
+        && data.uid == uid
+        && isValidId(data.uid)
+        && isStringBounded(data.displayName, 1, 120)
+        && isStringBounded(data.avatarUrl, 0, 180000)
+        && isStringBounded(data.bio, 0, 400)
+        && data.commentPolicy in ['wszyscy', 'tylko_znajomi', 'wylaczone']
+        && isOptionalStringBounded(data, 'country', 80)
+        && isOptionalStringBounded(data, 'region', 80)
+        && isOptionalStringBounded(data, 'city', 80)
+        && (!('age' in data) || (data.age is number && data.age >= 18 && data.age <= 120))
+        && (!('birthDateVerified' in data) || data.birthDateVerified is bool)
+        && (!('gender' in data) || data.gender in ['mezczyzna', 'kobieta'])
+        && (!('visibilityStatus' in data) || data.visibilityStatus in ['online', 'busy', 'hidden'])
+        && (!('mapPinEnabled' in data) || data.mapPinEnabled is bool)
+        && (!('approxLat' in data) || (data.approxLat is number && data.approxLat >= -90 && data.approxLat <= 90))
+        && (!('approxLng' in data) || (data.approxLng is number && data.approxLng >= -180 && data.approxLng <= 180))
+        && (!('locationBlurKm' in data) || (data.locationBlurKm is number && data.locationBlurKm >= 10 && data.locationBlurKm <= 20))
+        && isOptionalStringBounded(data, 'locationDelayedAt', 40)
+        && isOptionalStringBounded(data, 'favoriteSpecies', 80)
+        && isOptionalStringBounded(data, 'facebookUrl', 300)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserPhoto(data) {
+      return data.keys().hasAll(['ownerUid', 'ownerName', 'ownerAvatarUrl', 'imageDataUrl', 'caption', 'allowComments', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerUid', 'ownerName', 'ownerAvatarUrl', 'imageDataUrl', 'caption', 'allowComments', 'speciesTag', 'createdAt', 'updatedAt'])
+        && isValidId(data.ownerUid)
+        && isStringBounded(data.ownerName, 1, 120)
+        && isStringBounded(data.ownerAvatarUrl, 0, 180000)
+        && isStringBounded(data.imageDataUrl, 1, 450000)
+        && isStringBounded(data.caption, 0, 300)
+        && data.allowComments is bool
+        && isOptionalStringBounded(data, 'speciesTag', 80)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPhotoComment(data) {
+      return data.keys().hasAll(['photoId', 'photoOwnerUid', 'authorUid', 'authorName', 'authorAvatarUrl', 'text', 'createdAt'])
+        && data.keys().hasOnly(['photoId', 'photoOwnerUid', 'authorUid', 'authorName', 'authorAvatarUrl', 'text', 'createdAt'])
+        && isValidId(data.photoId)
+        && isValidId(data.photoOwnerUid)
+        && isValidId(data.authorUid)
+        && isStringBounded(data.authorName, 1, 120)
+        && isStringBounded(data.authorAvatarUrl, 0, 180000)
+        && isStringBounded(data.text, 1, 500)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidFriendship(data, friendshipId) {
+      return data.keys().hasAll(['userA', 'userB', 'requesterId', 'recipientId', 'requesterName', 'recipientName', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['userA', 'userB', 'requesterId', 'recipientId', 'requesterName', 'recipientName', 'requesterRealName', 'recipientRealName', 'status', 'createdAt', 'updatedAt'])
+        && isValidId(data.userA)
+        && isValidId(data.userB)
+        && data.userA < data.userB
+        && friendshipId == data.userA + '__' + data.userB
+        && isValidId(data.requesterId)
+        && isValidId(data.recipientId)
+        && (
+          (data.requesterId == data.userA && data.recipientId == data.userB)
+          || (data.requesterId == data.userB && data.recipientId == data.userA)
+        )
+        && isStringBounded(data.requesterName, 1, 120)
+        && isStringBounded(data.recipientName, 1, 120)
+        && isOptionalStringBounded(data, 'requesterRealName', 120)
+        && isOptionalStringBounded(data, 'recipientRealName', 120)
+        && data.status in ['pending', 'accepted']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDirectMessage(data) {
+      return data.keys().hasAll(['senderId', 'recipientId', 'senderName', 'recipientName', 'text', 'read', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['senderId', 'recipientId', 'senderName', 'recipientName', 'text', 'read', 'createdAt', 'updatedAt'])
+        && isValidId(data.senderId)
+        && isValidId(data.recipientId)
+        && data.senderId != data.recipientId
+        && isStringBounded(data.senderName, 1, 120)
+        && isStringBounded(data.recipientName, 1, 120)
+        && isStringBounded(data.text, 1, 1000)
+        && data.read is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSiteConfig(data) {
+      return data.keys().hasAll([
+          'isPublic', 'heroTitle', 'heroImageUrl', 'heroPrimaryCtaLabel', 'heroSecondaryCtaLabel',
+          'marketplaceTitle', 'phygitalHeading', 'phygitalSubtitle', 'aboutHeadline', 'aboutLead',
+          'promoBannerText', 'showPromoBanner', 'accentColorHex', 'cardRadiusPx', 'heroHeightMode',
+          'updatedBy', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'isPublic', 'heroTitle', 'heroImageUrl', 'heroPrimaryCtaLabel', 'heroSecondaryCtaLabel',
+          'marketplaceTitle', 'phygitalHeading', 'phygitalSubtitle', 'aboutHeadline', 'aboutLead',
+          'promoBannerText', 'showPromoBanner', 'accentColorHex', 'cardRadiusPx', 'heroHeightMode',
+          'updatedBy', 'updatedAt'
+        ])
+        && data.isPublic is bool
+        && isStringBounded(data.heroTitle, 2, 140)
+        && isStringBounded(data.heroImageUrl, 1, 300)
+        && isStringBounded(data.heroPrimaryCtaLabel, 1, 50)
+        && isStringBounded(data.heroSecondaryCtaLabel, 1, 50)
+        && isStringBounded(data.marketplaceTitle, 2, 80)
+        && isStringBounded(data.phygitalHeading, 2, 140)
+        && isStringBounded(data.phygitalSubtitle, 2, 240)
+        && isStringBounded(data.aboutHeadline, 2, 140)
+        && isStringBounded(data.aboutLead, 4, 500)
+        && isStringBounded(data.promoBannerText, 0, 240)
+        && data.showPromoBanner is bool
+        && isStringBounded(data.accentColorHex, 4, 20)
+        && data.cardRadiusPx is number && data.cardRadiusPx >= 4 && data.cardRadiusPx <= 24
+        && data.heroHeightMode in ['compact', 'standard', 'tall']
+        && isStringBounded(data.updatedBy, 1, 128)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidOutreachRecord(data) {
+      return data.keys().hasAll([
+          'recordType', 'organizationName', 'countryScope', 'contactTarget',
+          'subject', 'bodyContent', 'language', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'recordType', 'organizationName', 'countryScope', 'contactTarget',
+          'subject', 'bodyContent', 'language', 'status', 'apiKeyStatus', 'notes',
+          'createdAt', 'updatedAt'
+        ])
+        && data.recordType in [
+          'zoo_consent', 'api_key_request', 'research_foundation',
+          'sponsor_partner', 'legal_accounting', 'ad_campaign'
+        ]
+        && isStringBounded(data.organizationName, 2, 160)
+        && isStringBounded(data.countryScope, 2, 80)
+        && isStringBounded(data.contactTarget, 0, 200)
+        && isStringBounded(data.subject, 2, 180)
+        && isStringBounded(data.bodyContent, 4, 4000)
+        && data.language in ['pl', 'en', 'pl_en']
+        && data.status in ['draft', 'sent', 'replied', 'approved', 'active']
+        && isOptionalStringBounded(data, 'apiKeyStatus', 40)
+        && isOptionalStringBounded(data, 'notes', 500)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function areAcceptedFriends(uid1, uid2) {
+      return (
+        uid1 < uid2
+        && exists(/databases/$(database)/documents/friendships/$(uid1 + '__' + uid2))
+        && get(/databases/$(database)/documents/friendships/$(uid1 + '__' + uid2)).data.status == 'accepted'
+      ) || (
+        uid2 < uid1
+        && exists(/databases/$(database)/documents/friendships/$(uid2 + '__' + uid1))
+        && get(/databases/$(database)/documents/friendships/$(uid2 + '__' + uid1)).data.status == 'accepted'
+      );
+    }
+
+    function isValidAiDailyUsage(data, usageId) {
+      return data.keys().hasAll(['userId', 'dateKey', 'count', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'dateKey', 'count', 'updatedAt'])
+        && isValidId(data.userId)
+        && data.dateKey is string && data.dateKey.matches('^[0-9]{8}$')
+        && usageId == data.userId + '__' + data.dateKey
+        && data.count is number && data.count >= 0 && data.count <= 99999
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserSubscription(data, uid) {
+      return data.keys().hasAll(['uid', 'planTier', 'status', 'pricePln', 'dailyLimit', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'planTier', 'status', 'requestedTier', 'pricePln', 'dailyLimit', 'note', 'createdAt', 'updatedAt'])
+        && data.uid == uid
+        && isValidId(data.uid)
+        && data.planTier in ['free', 'plus', 'pro']
+        && data.status in ['active', 'pending_upgrade', 'cancelled']
+        && (!('requestedTier' in data) || data.requestedTier in ['free', 'plus', 'pro'])
+        && data.pricePln is number && data.pricePln >= 0 && data.pricePln <= 1000
+        && data.dailyLimit is number && data.dailyLimit >= 1 && data.dailyLimit <= 9999
+        && isOptionalStringBounded(data, 'note', 300)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidZooReservation(data) {
+      return data.keys().hasAll([
+          'reservationCode', 'userId', 'zooId', 'zooName', 'city', 'country',
+          'bookingType', 'visitDate', 'timeSlot', 'visitorsCount', 'totalPln',
+          'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'reservationCode', 'userId', 'zooId', 'zooName', 'city', 'country',
+          'bookingType', 'visitDate', 'timeSlot', 'visitorsCount', 'totalPln',
+          'ticketSummary', 'tourType', 'tourStops', 'phygitalDiscountApplied',
+          'visitorName', 'visitorEmail', 'notes', 'status', 'createdAt', 'updatedAt'
+        ])
+        && isStringBounded(data.reservationCode, 4, 40)
+        && isValidId(data.userId)
+        && isStringBounded(data.zooId, 2, 80)
+        && isStringBounded(data.zooName, 2, 160)
+        && isStringBounded(data.city, 1, 80)
+        && isStringBounded(data.country, 2, 80)
+        && data.bookingType in ['ticket', 'tour_plan']
+        && isStringBounded(data.visitDate, 4, 20)
+        && isStringBounded(data.timeSlot, 2, 20)
+        && data.visitorsCount is number && data.visitorsCount >= 1 && data.visitorsCount <= 80
+        && data.totalPln is number && data.totalPln >= 0 && data.totalPln <= 50000
+        && isOptionalStringBounded(data, 'ticketSummary', 300)
+        && (!('tourType' in data) || data.tourType in ['rodzinna', 'szkolna', 'fotograficzna', 'vip_backstage'])
+        && (!('tourStops' in data) || isStringListBounded(data.tourStops, 10))
+        && (!('phygitalDiscountApplied' in data) || data.phygitalDiscountApplied is bool)
+        && isOptionalStringBounded(data, 'visitorName', 120)
+        && isOptionalStringBounded(data, 'visitorEmail', 160)
+        && isOptionalStringBounded(data, 'notes', 400)
+        && data.status in ['confirmed', 'planned', 'cancelled']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function getDailyAiLimitForUser(uid) {
+      return exists(/databases/$(database)/documents/userSubscriptions/$(uid))
+        && get(/databases/$(database)/documents/userSubscriptions/$(uid)).data.status in ['active', 'pending_upgrade']
+          ? get(/databases/$(database)/documents/userSubscriptions/$(uid)).data.dailyLimit
+          : 3;
+    }
+
+    function matchesOwnCommunityNick(nameValue) {
+      return !exists(/databases/$(database)/documents/publicProfiles/$(request.auth.uid))
+        || nameValue == get(/databases/$(database)/documents/publicProfiles/$(request.auth.uid)).data.displayName;
+    }
+
+    function canCommentOnPhoto(data) {
+      return exists(/databases/$(database)/documents/userPhotos/$(data.photoId))
+        && get(/databases/$(database)/documents/userPhotos/$(data.photoId)).data.ownerUid == data.photoOwnerUid
+        && get(/databases/$(database)/documents/userPhotos/$(data.photoId)).data.allowComments == true
+        && (
+          data.authorUid == data.photoOwnerUid
+          || (
+            areAcceptedFriends(data.authorUid, data.photoOwnerUid)
+            && (
+              !exists(/databases/$(database)/documents/publicProfiles/$(data.photoOwnerUid))
+              || get(/databases/$(database)/documents/publicProfiles/$(data.photoOwnerUid)).data.commentPolicy in ['wszyscy', 'tylko_znajomi']
+            )
+          )
+        );
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection Rules
+    // -------------------------------------------------------------------------
+
+    // Users (PII strictly restricted to owner or verified Admin)
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isSignedIn() && (existing().uid == request.auth.uid || isAdmin());
+      allow create: if isVerified()
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || (isOwner(userId) && incoming().role == 'client' && incoming().email == request.auth.token.email)
+        );
+      allow update: if isVerified()
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'firstName', 'lastName', 'photoURL', 'role', 'pushEnabled', 'phone', 'shippingAddress', 'facebookUrl', 'country', 'region', 'city', 'birthDate', 'birthDateVerified', 'gender', 'communityRulesAccepted', 'communityRulesAcceptedAt', 'updatedAt']))
+          || (
+            isOwner(userId)
+            && incoming().role == existing().role
+            && incoming().email == existing().email
+            && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'firstName', 'lastName', 'photoURL', 'pushEnabled', 'phone', 'shippingAddress', 'facebookUrl', 'country', 'region', 'city', 'birthDate', 'birthDateVerified', 'gender', 'communityRulesAccepted', 'communityRulesAcceptedAt', 'updatedAt'])
+          )
+        );
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    // Trusted Admin RBAC Registry
+    match /admins/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(userId)
+        && isValidAdminRecord(incoming(), userId)
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(userId) && userId != request.auth.uid;
+    }
+
+    // Map Settings (Global blurring/abstraction configuration)
+    match /mapSettings/{settingId} {
+      allow get: if isValidId(settingId) && (existing().isPublic == true || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(settingId)
+        && isValidMapSettings(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(settingId)
+        && isValidMapSettings(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'isPublic', 'blurEnabled', 'blurRadiusKm', 'inSituDelayHours',
+          'maskExactCoordsForClients', 'sandboxApiEnabled', 'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(settingId);
+    }
+
+    // Microchipped Reptiles (Live Map & Gallery & Atlas Ex-situ)
+    match /reptiles/{reptileId} {
+      allow get: if isValidId(reptileId) && (existing().isPublic == true || isAdmin());
+      allow list: if existing().isPublic == true || isAdmin();
+      allow create: if isAdmin()
+        && isValidId(reptileId)
+        && isValidReptile(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(reptileId)
+        && isValidReptile(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'code', 'name', 'speciesPl', 'speciesLatin', 'speciesGroup', 'habitatType',
+            'institutionName', 'connectorId', 'country', 'regionLabel', 'lat', 'lng',
+            'isSensitive', 'citesStatus', 'microchipId', 'delayHours', 'shortSummary',
+            'isPublic', 'sandboxLengthCm', 'sandboxWeightKg', 'sandboxSex',
+            'sandboxAgeYears', 'sandboxWaterTempC', 'sandboxHealthStatus',
+            'sandboxFieldNote', 'sandboxImageUrl', 'sandboxCameraLabel',
+            'vitalityScore', 'powerScore', 'agilityScore', 'speedScore',
+            'guardianProfitSharePct', 'supportCounterPln', 'streamUrl',
+            'lastFeedingNote', 'expeditionEligible',
+            'lineage', 'historyBio', 'relativesOrOffspring', 'galleryImages', 'popularZooSpecies',
+            'updatedAt'
+          ]))
+          || (
+            existing().isPublic == true
+            && incoming().supportCounterPln > existing().supportCounterPln
+            && (incoming().supportCounterPln - existing().supportCounterPln) <= 50000
+            && incoming().diff(existing()).affectedKeys().hasOnly(['supportCounterPln', 'updatedAt'])
+          )
+        );
+      allow delete: if isAdmin() && isValidId(reptileId);
+    }
+
+    // External Zoo & Wildlife Institution API Connectors (Admin-only)
+    match /apiConnectors/{connectorId} {
+      allow get: if isAdmin() && isValidId(connectorId);
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(connectorId)
+        && isValidApiConnector(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(connectorId)
+        && isValidApiConnector(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'institutionType', 'endpointUrl', 'authMode', 'status',
+          'syncIntervalMin', 'lastLatencyMs', 'lastMessage', 'lastTestedAt', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(connectorId);
+    }
+
+    // Marketplace Products
+    match /products/{productId} {
+      allow get: if isValidId(productId) && (existing().isActive == true || isAdmin());
+      allow list: if existing().isActive == true || isAdmin();
+      allow create: if isAdmin()
+        && isValidId(productId)
+        && isValidProduct(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(productId)
+        && isValidProduct(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'sku', 'name', 'category', 'subCategory', 'genderAge', 'collection',
+            'dropName', 'pricePln', 'price30cm', 'price40cm', 'price200cm',
+            'stock', 'variants', 'imageUrl', 'imageCrop', 'gallery',
+            'description', 'presentationCopy', 'materials', 'labelMeta',
+            'seamSpec', 'ecoCertification', 'blockchainCertHash', 'memcoinTicker',
+            'memcoinBonusAmount', 'patronageSharePct', 'techPack3dSpec',
+            'supplierApiKey', 'fulfillmentProvider',
+            'paintColor', 'paintUsage', 'includesPhygitalNfc',
+            'linkedReptileCode', 'featured', 'isActive', 'updatedAt'
+          ]))
+          || (
+            existing().isActive == true
+            && incoming().stock < existing().stock
+            && incoming().stock >= 0
+            && (existing().stock - incoming().stock) <= 10
+            && incoming().diff(existing()).affectedKeys().hasOnly(['stock', 'updatedAt'])
+          )
+        );
+      allow delete: if isAdmin() && isValidId(productId);
+    }
+
+    // Marketplace Orders (PII isolated to owner or Admin)
+    match /orders/{orderId} {
+      allow get: if isSignedIn() && isValidId(orderId) && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow create: if isVerified()
+        && isValidId(orderId)
+        && isValidOrder(incoming())
+        && incoming().userId == request.auth.uid
+        && incoming().status in ['pending', 'paid']
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(orderId)
+        && isValidOrder(incoming())
+        && incoming().userId == existing().userId
+        && incoming().orderNumber == existing().orderNumber
+        && incoming().totalPln == existing().totalPln
+        && incoming().paymentRef == existing().paymentRef
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'trackingCode', 'issuedNfcCodes', 'updatedAt']))
+          || (
+            existing().userId == request.auth.uid
+            && existing().status == 'pending'
+            && incoming().status == 'cancelled'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+        );
+      allow delete: if isAdmin() && isValidId(orderId);
+    }
+
+    // Phygital NFC / Digital Product Passport (DPP) Cards
+    match /phygitalCards/{cardId} {
+      allow get: if isSignedIn() && isValidId(cardId) && (
+        existing().ownerId == request.auth.uid
+        || existing().status == 'unclaimed'
+        || isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        existing().ownerId == request.auth.uid
+        || existing().status == 'unclaimed'
+        || isAdmin()
+      );
+      allow create: if isAdmin()
+        && isValidId(cardId)
+        && isValidPhygitalCard(incoming())
+        && incoming().nfcUid == cardId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(cardId)
+        && isValidPhygitalCard(incoming())
+        && incoming().nfcUid == existing().nfcUid
+        && incoming().serialNumber == existing().serialNumber
+        && incoming().dppHash == existing().dppHash
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'edition', 'dropName', 'productName', 'productSku',
+            'linkedReptileCode', 'linkedReptileName', 'blockchainTwinHash',
+            'hempEcoCertCode', 'memcoinAllocation', 'materialSpec', 'originBatch',
+            'imageUrl', 'status', 'ownerId', 'ownerName', 'claimedAt', 'transferCount', 'updatedAt'
+          ]))
+          || (
+            existing().status == 'unclaimed'
+            && existing().ownerId == ''
+            && incoming().status == 'active'
+            && incoming().ownerId == request.auth.uid
+            && incoming().claimedAt.size() > 0
+            && incoming().transferCount == existing().transferCount + 1
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'ownerId', 'ownerName', 'claimedAt', 'transferCount', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isAdmin() && isValidId(cardId);
+    }
+
+    // Brand Production Spec (Permanent Logo, Colors, Stitch & Eco Specs - Admin-only)
+    match /brandSpecs/{specId} {
+      allow get: if isAdmin() && isValidId(specId);
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(specId)
+        && isValidBrandSpec(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(specId)
+        && isValidBrandSpec(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'brandCode', 'logoUrl', 'printMethod', 'materialBase', 'ecoCertification',
+          'stitchSpacingMm', 'logoOffsetFromSeamMm', 'dimensionTemplate',
+          'primaryColorHex', 'secondaryColorHex', 'accentColorHex', 'pantoneNotes',
+          'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(specId);
+    }
+
+    // Fulfillment / Sewing / Foundry Connectors (Admin-only, no secrets stored)
+    match /fulfillmentConnectors/{connectorId} {
+      allow get: if isAdmin() && isValidId(connectorId);
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(connectorId)
+        && isValidFulfillmentConnector(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(connectorId)
+        && isValidFulfillmentConnector(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'providerKey', 'name', 'partnerFactory', 'craftType', 'ecoCertified',
+          'certCode', 'blockchainAuditHash', 'endpointUrl', 'authMode', 'status',
+          'lastMessage', 'lastBatchRef', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(connectorId);
+    }
+
+    // NFC Tag Hardware Designs (Admin-only)
+    match /nfcTagDesigns/{designId} {
+      allow get: if isAdmin() && isValidId(designId);
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(designId)
+        && isValidNfcTagDesign(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(designId)
+        && isValidNfcTagDesign(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'designCode', 'title', 'chipModel', 'craftTechnique', 'partnerFactory',
+          'fulfillmentProvider', 'ecoMaterialCert', 'blockchainCertHash', 'seamOffsetMm',
+          'lockedBrandColors', 'status', 'lastOrderRef', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(designId);
+    }
+
+    // Daily Zoo & Wildlife Reserve Scout Discoveries (Admin-only)
+    match /scoutDiscoveries/{discoveryId} {
+      allow get: if isAdmin() && isValidId(discoveryId);
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(discoveryId)
+        && isValidZooScoutDiscovery(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(discoveryId)
+        && isValidZooScoutDiscovery(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'institutionName', 'country', 'habitatType', 'targetSpecies',
+          'apiReadinessNote', 'suggestedEndpoint', 'contactChannel',
+          'status', 'discoveredAt', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(discoveryId);
+    }
+
+    // Digital Guardian Passports (Strictly restricted to assigned Guardian or Platform Admin)
+    match /guardianPassports/{passportId} {
+      allow get: if isSignedIn() && isValidId(passportId) && (
+        existing().guardianUserId == request.auth.uid || isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        existing().guardianUserId == request.auth.uid || isAdmin()
+      );
+      allow create: if isVerified()
+        && isValidId(passportId)
+        && isValidGuardianPassport(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (isAdmin() || incoming().guardianUserId == request.auth.uid);
+      allow update: if isVerified()
+        && isValidId(passportId)
+        && isValidGuardianPassport(incoming())
+        && incoming().guardianUserId == existing().guardianUserId
+        && incoming().passportCode == existing().passportCode
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'donationPln', 'dropSupportPct', 'lastFeedingUpdate', 'lastHealthUpdate',
+            'expeditionStatus', 'tier', 'updatedAt'
+          ]))
+          || (
+            existing().guardianUserId == request.auth.uid
+            && incoming().donationPln > existing().donationPln
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'donationPln', 'tier', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isAdmin() && isValidId(passportId);
+    }
+
+    // Media Licenses & Zoo Consent Registry (Public attribution metadata, Admin writable)
+    match /mediaLicenses/{licenseId} {
+      allow get: if isValidId(licenseId) && (existing().attributionRequired == true || existing().attributionRequired == false);
+      allow list: if existing().attributionRequired == true || isAdmin();
+      allow create: if isAdmin()
+        && isValidId(licenseId)
+        && isValidMediaLicense(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(licenseId)
+        && isValidMediaLicense(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'sourceProvider', 'licenseType', 'attributionAuthor',
+          'consentDocRef', 'validUntil', 'attributionRequired', 'linkedReptileCode', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(licenseId);
+    }
+
+    // DAO Conservation Proposals (Readable by signed-in users, vote increment gated)
+    match /daoProposals/{proposalId} {
+      allow get: if isValidId(proposalId) && (existing().status == 'active' || isAdmin());
+      allow list: if existing().status == 'active' || isAdmin();
+      allow create: if isAdmin()
+        && isValidId(proposalId)
+        && isValidDaoProposal(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(proposalId)
+        && isValidDaoProposal(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'institutionName', 'quarterLabel', 'budgetPln', 'votesCount', 'status', 'updatedAt'
+          ]))
+          || (
+            existing().status == 'active'
+            && incoming().votesCount == existing().votesCount + 1
+            && incoming().diff(existing()).affectedKeys().hasOnly(['votesCount', 'updatedAt'])
+          )
+        );
+      allow delete: if isAdmin() && isValidId(proposalId);
+    }
+
+    // Audit Log (Admin-only)
+    match /auditLogs/{logId} {
+      allow get: if isAdmin() && isValidId(logId);
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(logId)
+        && isValidAuditLog(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(logId);
+    }
+
+    // Push & In-App Notifications (PII isolated to owner or Admin)
+    match /notifications/{notificationId} {
+      allow get: if isSignedIn() && isValidId(notificationId) && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow create: if isVerified()
+        && isValidId(notificationId)
+        && isValidNotification(incoming())
+        && (
+          isAdmin()
+          || incoming().userId == request.auth.uid
+          || (incoming().type == 'friend_photo' && areAcceptedFriends(request.auth.uid, incoming().userId))
+        )
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(notificationId)
+        && isValidNotification(incoming())
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['read', 'title', 'body', 'updatedAt']))
+          || (
+            existing().userId == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly(['read', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(notificationId) && (isAdmin() || (isVerified() && existing().userId == request.auth.uid));
+    }
+
+    // Meta seed sentinel (Admin-only)
+    match /meta/{docId} {
+      allow get: if isAdmin() && isValidId(docId);
+      allow list: if isAdmin();
+      allow create, update: if isAdmin()
+        && isValidId(docId)
+        && isValidMetaSentinel(incoming())
+        && incoming().createdAt == request.time;
+      allow delete: if isAdmin() && isValidId(docId);
+    }
+
+    // Approval Queue for Apparel, Social Publishing & POD Factory Orders (Admin-only)
+    match /approvalQueue/{itemId} {
+      allow get: if isAdmin() && isValidId(itemId);
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(itemId)
+        && isValidApprovalQueueItem(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(itemId)
+        && isValidApprovalQueueItem(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'itemType', 'channel', 'title', 'content', 'linkedSku',
+          'imageUrl', 'marginPct', 'zeroOverproduction', 'status', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(itemId);
+    }
+
+    // Creator Physical-Contact & Personal Supervision Tasks (Admin-only)
+    match /personalTasks/{taskId} {
+      allow get: if isAdmin() && isValidId(taskId);
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(taskId)
+        && isValidPersonalCreatorTask(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(taskId)
+        && isValidPersonalCreatorTask(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'category', 'title', 'counterpart', 'contactInfo', 'summary',
+          'dueDate', 'requiresPhysicalContact', 'status', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(taskId);
+    }
+
+    // Partner ZOO & Gardens Registry (Admin-only)
+    match /zooPartnerEntries/{entryId} {
+      allow get: if isAdmin() && isValidId(entryId);
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(entryId)
+        && isValidZooPartnerEntry(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(entryId)
+        && isValidZooPartnerEntry(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'zooId', 'zooName', 'city', 'country', 'worldRegion',
+          'cameraStatus', 'cameraUrl', 'cameraLabel', 'assignedSpecies',
+          'partnerNote', 'requestStatus', 'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(entryId);
+    }
+
+    // Public Social Profiles (Strictly non-PII: avatar, displayName, bio, commentPolicy)
+    match /publicProfiles/{userId} {
+      allow get: if isValidId(userId) && (existing().commentPolicy in ['wszyscy', 'tylko_znajomi', 'wylaczone'] || isAdmin());
+      allow list: if existing().commentPolicy in ['wszyscy', 'tylko_znajomi', 'wylaczone'] || isAdmin();
+      allow create: if isVerified()
+        && isValidId(userId)
+        && isValidPublicProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (isAdmin() || isOwner(userId));
+      allow update: if isVerified()
+        && isValidId(userId)
+        && isValidPublicProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || (
+            isOwner(userId)
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName', 'avatarUrl', 'bio', 'commentPolicy',
+              'country', 'region', 'city', 'age', 'birthDateVerified', 'gender',
+              'visibilityStatus', 'mapPinEnabled', 'approxLat', 'approxLng', 'locationBlurKm', 'locationDelayedAt',
+              'favoriteSpecies', 'facebookUrl', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    // User Photo Galleries (Strictly isolated: owner, accepted friends, or Admin)
+    match /userPhotos/{photoId} {
+      allow get: if isSignedIn() && isValidId(photoId) && (
+        isAdmin()
+        || existing().ownerUid == request.auth.uid
+        || areAcceptedFriends(request.auth.uid, existing().ownerUid)
+      );
+      allow list: if isSignedIn() && (
+        isAdmin()
+        || existing().ownerUid == request.auth.uid
+        || areAcceptedFriends(request.auth.uid, existing().ownerUid)
+      );
+      allow create: if isVerified()
+        && isValidId(photoId)
+        && isValidUserPhoto(incoming())
+        && incoming().ownerUid == request.auth.uid
+        && matchesOwnCommunityNick(incoming().ownerName)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(photoId)
+        && isValidUserPhoto(incoming())
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || (
+            existing().ownerUid == request.auth.uid
+            && matchesOwnCommunityNick(incoming().ownerName)
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'caption', 'allowComments', 'speciesTag', 'ownerName', 'ownerAvatarUrl', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isValidId(photoId) && (isAdmin() || (isVerified() && existing().ownerUid == request.auth.uid));
+    }
+
+    // Comments on User Gallery Photos (Strictly owner, accepted friends, author, or Admin)
+    match /photoComments/{commentId} {
+      allow get: if isSignedIn() && isValidId(commentId) && (
+        isAdmin()
+        || existing().authorUid == request.auth.uid
+        || existing().photoOwnerUid == request.auth.uid
+        || areAcceptedFriends(request.auth.uid, existing().photoOwnerUid)
+      );
+      allow list: if isSignedIn() && (
+        isAdmin()
+        || existing().authorUid == request.auth.uid
+        || existing().photoOwnerUid == request.auth.uid
+        || areAcceptedFriends(request.auth.uid, existing().photoOwnerUid)
+      );
+      allow create: if isVerified()
+        && isValidId(commentId)
+        && isValidPhotoComment(incoming())
+        && incoming().authorUid == request.auth.uid
+        && matchesOwnCommunityNick(incoming().authorName)
+        && incoming().createdAt == request.time
+        && canCommentOnPhoto(incoming());
+      allow update: if false;
+      allow delete: if isValidId(commentId) && (
+        isAdmin() || (isVerified() && (existing().authorUid == request.auth.uid || existing().photoOwnerUid == request.auth.uid))
+      );
+    }
+
+    // Friendships & Friend Requests (Deterministic ID: minUid__maxUid)
+    match /friendships/{friendshipId} {
+      allow get: if isSignedIn() && isValidId(friendshipId) && (
+        existing().userA == request.auth.uid || existing().userB == request.auth.uid || isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        existing().userA == request.auth.uid || existing().userB == request.auth.uid || isAdmin()
+      );
+      allow create: if isVerified()
+        && isValidId(friendshipId)
+        && isValidFriendship(incoming(), friendshipId)
+        && incoming().requesterId == request.auth.uid
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(friendshipId)
+        && isValidFriendship(incoming(), friendshipId)
+        && incoming().userA == existing().userA
+        && incoming().userB == existing().userB
+        && incoming().requesterId == existing().requesterId
+        && incoming().recipientId == existing().recipientId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || (
+            existing().recipientId == request.auth.uid
+            && existing().status == 'pending'
+            && incoming().status == 'accepted'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'recipientRealName', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(friendshipId) && (
+        isAdmin() || (isVerified() && (existing().userA == request.auth.uid || existing().userB == request.auth.uid))
+      );
+    }
+
+    // Private Direct Messages between Users (Strictly sender/recipient/admin; Zero-Retention delete by either participant)
+    match /directMessages/{messageId} {
+      allow get: if isSignedIn() && isValidId(messageId) && (
+        existing().senderId == request.auth.uid || existing().recipientId == request.auth.uid || isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        existing().senderId == request.auth.uid || existing().recipientId == request.auth.uid || isAdmin()
+      );
+      allow create: if isVerified()
+        && isValidId(messageId)
+        && isValidDirectMessage(incoming())
+        && incoming().senderId == request.auth.uid
+        && incoming().recipientId != request.auth.uid
+        && incoming().read == false
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(messageId)
+        && isValidDirectMessage(incoming())
+        && incoming().senderId == existing().senderId
+        && incoming().recipientId == existing().recipientId
+        && incoming().text == existing().text
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || (
+            existing().recipientId == request.auth.uid
+            && existing().read == false
+            && incoming().read == true
+            && incoming().diff(existing()).affectedKeys().hasOnly(['read', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(messageId) && (
+        isAdmin() || (isVerified() && (existing().senderId == request.auth.uid || existing().recipientId == request.auth.uid))
+      );
+    }
+
+    // Site Content, Hero Graphics & Interface Config (Public read, Admin-only write)
+    match /siteConfig/{configId} {
+      allow get: if isValidId(configId) && (existing().isPublic == true || isAdmin());
+      allow list: if existing().isPublic == true || isAdmin();
+      allow create: if isAdmin()
+        && isValidId(configId)
+        && isValidSiteConfig(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(configId)
+        && isValidSiteConfig(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'isPublic', 'heroTitle', 'heroImageUrl', 'heroPrimaryCtaLabel', 'heroSecondaryCtaLabel',
+          'marketplaceTitle', 'phygitalHeading', 'phygitalSubtitle', 'aboutHeadline', 'aboutLead',
+          'promoBannerText', 'showPromoBanner', 'accentColorHex', 'cardRadiusPx', 'heroHeightMode',
+          'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(configId);
+    }
+
+    // Partnership Letters, API Key Requests, Legal/Accounting Briefs & Sponsors (Admin-only)
+    match /outreachRecords/{recordId} {
+      allow get: if isAdmin() && isValidId(recordId);
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(recordId)
+        && isValidOutreachRecord(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(recordId)
+        && isValidOutreachRecord(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'recordType', 'organizationName', 'countryScope', 'contactTarget',
+          'subject', 'bodyContent', 'language', 'status', 'apiKeyStatus', 'notes', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(recordId);
+    }
+
+    // Community Moderation Reports (§ 5 Regulaminu Społeczności Dillo)
+    match /communityReports/{reportId} {
+      allow get: if isSignedIn() && isValidId(reportId) && (
+        isAdmin() || existing().reporterUid == request.auth.uid
+      );
+      allow list: if isSignedIn() && (
+        isAdmin() || existing().reporterUid == request.auth.uid
+      );
+      allow create: if isVerified()
+        && isValidId(reportId)
+        && isValidCommunityReport(incoming())
+        && incoming().reporterUid == request.auth.uid
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(reportId)
+        && isValidCommunityReport(incoming())
+        && incoming().reporterUid == existing().reporterUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(reportId);
+    }
+
+    // Daily DilloMem AI Generator Usage Quota (ID = uid__YYYYMMDD)
+    match /aiDailyUsage/{usageId} {
+      allow get: if isSignedIn() && isValidId(usageId) && (
+        existing().userId == request.auth.uid || isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        existing().userId == request.auth.uid || isAdmin()
+      );
+      allow create: if isVerified()
+        && isValidId(usageId)
+        && isValidAiDailyUsage(incoming(), usageId)
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || (
+            incoming().userId == request.auth.uid
+            && incoming().count == 1
+          )
+        );
+      allow update: if isVerified()
+        && isValidId(usageId)
+        && isValidAiDailyUsage(incoming(), usageId)
+        && incoming().userId == existing().userId
+        && incoming().dateKey == existing().dateKey
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['count', 'updatedAt'])
+        && (
+          isAdmin()
+          || (
+            existing().userId == request.auth.uid
+            && incoming().count == existing().count + 1
+            && incoming().count <= getDailyAiLimitForUser(request.auth.uid)
+          )
+        );
+      allow delete: if isAdmin() && isValidId(usageId);
+    }
+
+    // User Subscriptions & DilloMem Premium Plans (Only Admin can activate paid tiers)
+    match /userSubscriptions/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (
+        isOwner(userId) || isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        existing().uid == request.auth.uid || isAdmin()
+      );
+      allow create: if isVerified()
+        && isValidId(userId)
+        && isValidUserSubscription(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || (
+            isOwner(userId)
+            && incoming().planTier == 'free'
+            && incoming().dailyLimit == 3
+            && incoming().pricePln == 0
+            && incoming().status in ['active', 'pending_upgrade']
+          )
+        );
+      allow update: if isVerified()
+        && isValidId(userId)
+        && isValidUserSubscription(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'planTier', 'status', 'requestedTier', 'pricePln', 'dailyLimit', 'note', 'updatedAt'
+          ]))
+          || (
+            isOwner(userId)
+            && incoming().planTier == existing().planTier
+            && incoming().dailyLimit == existing().dailyLimit
+            && incoming().pricePln == existing().pricePln
+            && incoming().status == 'pending_upgrade'
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'requestedTier', 'status', 'note', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    // Digital Zoo Ticket Reservations & Tour Plans (Owner & Admin only)
+    match /zooReservations/{reservationId} {
+      allow get: if isSignedIn() && isValidId(reservationId) && (
+        existing().userId == request.auth.uid || isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        existing().userId == request.auth.uid || isAdmin()
+      );
+      allow create: if isVerified()
+        && isValidId(reservationId)
+        && isValidZooReservation(incoming())
+        && incoming().userId == request.auth.uid
+        && incoming().status in ['confirmed', 'planned']
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(reservationId)
+        && isValidZooReservation(incoming())
+        && incoming().userId == existing().userId
+        && incoming().reservationCode == existing().reservationCode
+        && incoming().zooId == existing().zooId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'notes', 'updatedAt']))
+          || (
+            existing().userId == request.auth.uid
+            && existing().status in ['confirmed', 'planned']
+            && incoming().status == 'cancelled'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+        );
+      allow delete: if isAdmin() && isValidId(reservationId);
+    }
+  }
+}
