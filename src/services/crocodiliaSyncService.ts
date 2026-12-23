@@ -1192,7 +1192,7 @@ async function fetchWikimediaPhotos(latinName: string): Promise<CrocodiliaMediaP
 }
 
 const FALLBACK_STUDIO_PHOTO: CrocodiliaMediaPhoto = {
-  url: '/src/assets/images/hero_dillocrocodillo_1796556535354.jpg',
+  url: '/src./assets/images/hero_dillocrocodillo_1796556535354.jpg',
   license: 'Studio DCD / Własność MTC Grupa',
   author: 'DilloCrocodillo Archive',
   source: 'Studio DCD',

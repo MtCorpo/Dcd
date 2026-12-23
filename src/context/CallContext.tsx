@@ -555,7 +555,7 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 roomId: msg.roomId,
                 callerUid: msg.callerUid,
                 callerNick: msg.callerNick || 'Znajomy DCD',
-                callerAvatar: msg.callerAvatar || '/assets/avatars/croc_meme_1.jpg',
+                callerAvatar: msg.callerAvatar || './assets/avatars/croc_meme_1.jpg',
                 callType: msg.callType === 'audio' ? 'audio' : 'video',
                 createdAt: msg.createdAt || Date.now(),
               });

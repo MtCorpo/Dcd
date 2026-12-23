@@ -57,10 +57,10 @@ const APPAREL_OPTIONS: Array<{ label: string; category: ProductCategory; basePri
 ];
 
 const QUICK_BASE_GRAPHICS = [
-  { label: 'Kroko Cyberpunk', url: '/assets/avatars/croc_meme_6.jpg' },
-  { label: 'Kroko Techno', url: '/assets/avatars/croc_meme_4.jpg' },
-  { label: 'Kroko Love', url: '/assets/avatars/croc_meme_1.jpg' },
-  { label: 'Kroko Chill', url: '/assets/avatars/croc_meme_2.jpg' },
+  { label: 'Kroko Cyberpunk', url: './assets/avatars/croc_meme_6.jpg' },
+  { label: 'Kroko Techno', url: './assets/avatars/croc_meme_4.jpg' },
+  { label: 'Kroko Love', url: './assets/avatars/croc_meme_1.jpg' },
+  { label: 'Kroko Chill', url: './assets/avatars/croc_meme_2.jpg' },
 ];
 
 const APPAREL_TYPES = APPAREL_OPTIONS.map((o) => o.label);

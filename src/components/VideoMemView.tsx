@@ -74,7 +74,7 @@ const CROC_EFFECTS: Array<{
   {
     id: 'cyberpunk',
     label: 'Kroko-Cyberpunk',
-    thumb: '/assets/avatars/croc_meme_6.jpg',
+    thumb: './assets/avatars/croc_meme_6.jpg',
     accent: '#A855F7',
     glow: 'rgba(168,85,247,0.45)',
     emoji: '🕶️',
@@ -82,7 +82,7 @@ const CROC_EFFECTS: Array<{
   {
     id: 'love',
     label: 'Kroko-Love',
-    thumb: '/assets/avatars/croc_meme_1.jpg',
+    thumb: './assets/avatars/croc_meme_1.jpg',
     accent: '#F43F5E',
     glow: 'rgba(244,63,94,0.45)',
     emoji: '💚',
@@ -90,7 +90,7 @@ const CROC_EFFECTS: Array<{
   {
     id: 'techno',
     label: 'Kroko-Techno',
-    thumb: '/assets/avatars/croc_meme_4.jpg',
+    thumb: './assets/avatars/croc_meme_4.jpg',
     accent: '#22C55E',
     glow: 'rgba(34,197,94,0.45)',
     emoji: '⚡',
@@ -108,7 +108,7 @@ const MEME_CATEGORIES: Array<{
   {
     id: 'milosc',
     label: 'Miłość',
-    baseImage: '/assets/avatars/croc_meme_1.jpg',
+    baseImage: './assets/avatars/croc_meme_1.jpg',
     effect: 'love',
     captions: [
       { top: 'KIEDY ONA LUBI KROKODYLE', bottom: 'TO JUŻ MIŁOŚĆ NA 100%' },
@@ -120,7 +120,7 @@ const MEME_CATEGORIES: Array<{
   {
     id: 'cyberpunk',
     label: 'Cyberpunk',
-    baseImage: '/assets/avatars/croc_meme_6.jpg',
+    baseImage: './assets/avatars/croc_meme_6.jpg',
     effect: 'cyberpunk',
     captions: [
       { top: 'KROKODYL 2077: KIEDY SYSTEM MTC OS', bottom: 'DZIAŁA NA 100% ANONIMOWOŚCI' },
@@ -132,7 +132,7 @@ const MEME_CATEGORIES: Array<{
   {
     id: 'techno',
     label: 'Techno',
-    baseImage: '/assets/avatars/croc_meme_4.jpg',
+    baseImage: './assets/avatars/croc_meme_4.jpg',
     effect: 'techno',
     captions: [
       { top: 'KIEDY DROP WCHODZI O 3:00', bottom: 'KROKO-TECHNO NIE ŚPI' },
@@ -144,7 +144,7 @@ const MEME_CATEGORIES: Array<{
   {
     id: 'losowy',
     label: 'Losowy Mem',
-    baseImage: '/assets/avatars/croc_meme_3.jpg',
+    baseImage: './assets/avatars/croc_meme_3.jpg',
     effect: 'cyberpunk',
     captions: [
       { top: 'JA KIEDY WIDZĘ NOWY MEM', bottom: 'I MUSZĘ GO WYSŁAĆ ZNAJOMYM' },
@@ -156,7 +156,7 @@ const MEME_CATEGORIES: Array<{
   {
     id: 'natura',
     label: 'Natura',
-    baseImage: '/assets/avatars/croc_meme_2.jpg',
+    baseImage: './assets/avatars/croc_meme_2.jpg',
     effect: 'techno',
     captions: [
       { top: 'ZERO STRESU, PEŁEN CHILL', bottom: 'JAK KROKODYL W LAGUNIE' },
@@ -168,7 +168,7 @@ const MEME_CATEGORIES: Array<{
   {
     id: 'zabawne',
     label: 'Zabawne',
-    baseImage: '/assets/avatars/croc_meme_5.jpg',
+    baseImage: './assets/avatars/croc_meme_5.jpg',
     effect: 'love',
     captions: [
       { top: 'KIEDY KTOŚ PYTA O IMIĘ', bottom: 'A TY: @DILLO_CROCO_USER' },
@@ -814,7 +814,7 @@ export const VideoMemView: React.FC<VideoMemViewProps> = ({
                 : 'mask';
             const rawImg = typeof p.imageUrl === 'string' ? p.imageUrl : undefined;
             const safeImg =
-              rawImg && (rawImg.startsWith('/assets/') || rawImg.startsWith('https://'))
+              rawImg && (rawImg.startsWith('./assets/') || rawImg.startsWith('https://'))
                 ? rawImg
                 : undefined;
             setRemoteEffect(safeEffect);
@@ -901,7 +901,7 @@ export const VideoMemView: React.FC<VideoMemViewProps> = ({
       if (!roomConnected) return;
       const img = overrides?.imageUrl ?? memeImageSource;
       const safeImageUrl =
-        img && (img.startsWith('/assets/') || img.startsWith('https://')) ? img : currentCat.baseImage;
+        img && (img.startsWith('./assets/') || img.startsWith('https://')) ? img : currentCat.baseImage;
       void sendSignal('meme', {
         catId: overrides?.catId ?? selectedCategory,
         effect: overrides?.effect ?? activeEffect,
@@ -1191,7 +1191,7 @@ export const VideoMemView: React.FC<VideoMemViewProps> = ({
         <div className="bg-[#15120C] border border-[#332C1D] rounded-2xl p-8 sm:p-12 text-center space-y-6">
           <div className="flex flex-col items-center gap-3">
             <img
-              src="/assets/avatars/croc_meme_6.jpg"
+              src="./assets/avatars/croc_meme_6.jpg"
               alt="Podgląd zablokowany · Video Mem DCD"
               className="w-28 h-28 rounded-2xl object-cover border-2 border-[#16A34A]/70 bg-[#0B0A07] shadow-lg"
             />
@@ -1554,7 +1554,7 @@ export const VideoMemView: React.FC<VideoMemViewProps> = ({
                     {!hasRemoteStream && (
                       <div className="h-full w-full flex items-center justify-center bg-gradient-to-b from-[#0E1E18] to-[#060E0B]">
                         <img
-                          src="/assets/avatars/croc_meme_2.jpg"
+                          src="./assets/avatars/croc_meme_2.jpg"
                           alt={remotePeerNick || 'Uczestnik'}
                           className="h-28 w-28 rounded-full border-2 border-[#22C55E]/45 object-cover opacity-90"
                         />

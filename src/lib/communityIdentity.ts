@@ -8,32 +8,32 @@ export const CROCODILE_MEME_AVATARS: CrocodileMemeAvatarOption[] = [
   {
     id: 'croc-sunglasses',
     label: 'Krokodyl Deal With It',
-    url: '/assets/avatars/croc_meme_1.jpg',
+    url: './assets/avatars/croc_meme_1.jpg',
   },
   {
     id: 'croc-coffee',
     label: 'Bez Kawy Ani Rusz',
-    url: '/assets/avatars/croc_meme_2.jpg',
+    url: './assets/avatars/croc_meme_2.jpg',
   },
   {
     id: 'croc-thinking',
     label: 'Podejrzliwy Krokodyl',
-    url: '/assets/avatars/croc_meme_3.jpg',
+    url: './assets/avatars/croc_meme_3.jpg',
   },
   {
     id: 'croc-hoodie',
     label: 'Krokodyl Street Boss',
-    url: '/assets/avatars/croc_meme_4.jpg',
+    url: './assets/avatars/croc_meme_4.jpg',
   },
   {
     id: 'croc-shocked',
     label: 'Zszokowany Krokodyl',
-    url: '/assets/avatars/croc_meme_5.jpg',
+    url: './assets/avatars/croc_meme_5.jpg',
   },
   {
     id: 'croc-gaming',
     label: 'Krokodyl Gracz Turbo',
-    url: '/assets/avatars/croc_meme_6.jpg',
+    url: './assets/avatars/croc_meme_6.jpg',
   },
 ];
 

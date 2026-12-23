@@ -39,13 +39,13 @@ const aiAssetsDir = path.resolve(__dirname, 'public', 'assets', 'ai');
 if (!fs.existsSync(aiAssetsDir)) {
   fs.mkdirSync(aiAssetsDir, { recursive: true });
 }
-app.use('/assets/ai', express.static(aiAssetsDir));
+app.use('./assets/ai', express.static(aiAssetsDir));
 
 const avatarAssetsDir = path.resolve(__dirname, 'public', 'assets', 'avatars');
 if (!fs.existsSync(avatarAssetsDir)) {
   fs.mkdirSync(avatarAssetsDir, { recursive: true });
 }
-app.use('/assets/avatars', express.static(avatarAssetsDir));
+app.use('./assets/avatars', express.static(avatarAssetsDir));
 
 function getGeminiClient(): GoogleGenAI {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
@@ -499,7 +499,7 @@ Zwróć zwięzły, konkretny JSON po polsku z opracowaniem technicznym 3D Tech-P
 
 /**
  * AI Product Image Generator / Modifier (gemini-3.1-flash-lite-image).
- * Writes generated PNG cleanly to /public/assets/ai/ and returns short relative URL (no base64 in Firestore).
+ * Writes generated PNG cleanly to /public./assets/ai/ and returns short relative URL (no base64 in Firestore).
  */
 app.post('/api/ai/product-image', async (req, res) => {
   try {
@@ -517,7 +517,7 @@ app.post('/api/ai/product-image', async (req, res) => {
     const fallbackUrl =
       baseImagePath && baseImagePath.startsWith('/')
         ? baseImagePath
-        : '/assets/aistudio/1796683596947_8f829048.jpg';
+        : './assets/aistudio/1796683596947_8f829048.jpg';
 
     if (!process.env.GEMINI_API_KEY?.trim()) {
       res.json({
@@ -582,7 +582,7 @@ app.post('/api/ai/product-image', async (req, res) => {
             throw new Error('Nieprawidłowa ścieżka zapisu pliku obrazu.');
           }
           fs.writeFileSync(outFile, Buffer.from(part.inlineData.data, 'base64'));
-          savedUrl = `/assets/ai/${filename}`;
+          savedUrl = `./assets/ai/${filename}`;
           break;
         }
       }
@@ -715,7 +715,7 @@ app.post('/api/agents/reptile-scout', async (req, res) => {
 });
 
 /**
- * Save cropped/touched-up/edited design graphic PNG cleanly under /public/assets/ai/ (up to 6MB JSON).
+ * Save cropped/touched-up/edited design graphic PNG cleanly under /public./assets/ai/ (up to 6MB JSON).
  */
 app.post('/api/ai/save-slice', (req, res) => {
   try {
@@ -758,7 +758,7 @@ app.post('/api/ai/save-slice', (req, res) => {
     }
 
     fs.writeFileSync(outFile, buffer);
-    res.json({ ok: true, imageUrl: `/assets/ai/${filename}` });
+    res.json({ ok: true, imageUrl: `./assets/ai/${filename}` });
   } catch (error) {
     res.status(500).json({
       ok: false,
@@ -770,7 +770,7 @@ app.post('/api/ai/save-slice', (req, res) => {
 /**
  * Fashion AI Graphic Generator: supports both Text-to-Graphic and Image+Text-to-Graphic,
  * plus batch generation of 1, 2, or 3 distinct variants to choose from.
- * Saves outputs cleanly under /public/assets/ai/ and returns short relative URLs.
+ * Saves outputs cleanly under /public./assets/ai/ and returns short relative URLs.
  */
 app.post('/api/ai/fashion-graphic', async (req, res) => {
   try {
@@ -869,7 +869,7 @@ app.post('/api/ai/fashion-graphic', async (req, res) => {
         throw new Error('Nieprawidłowa ścieżka pliku grafiki.');
       }
       fs.writeFileSync(outFile, svgContent, 'utf-8');
-      return `/assets/ai/${filename}`;
+      return `./assets/ai/${filename}`;
     };
 
     if (!process.env.GEMINI_API_KEY?.trim()) {
@@ -977,7 +977,7 @@ app.post('/api/ai/fashion-graphic', async (req, res) => {
             return {
               label: vp.label,
               stylePreset: vp.id,
-              imageUrl: `/assets/ai/${filename}`,
+              imageUrl: `./assets/ai/${filename}`,
               mode: 'gemini_image',
             };
           }
@@ -1017,7 +1017,7 @@ app.post('/api/ai/fashion-graphic', async (req, res) => {
 });
 
 /**
- * Helper: safely resolve a data:image/* DataURL OR a local /assets/... file path into Gemini inlineData.
+ * Helper: safely resolve a data:image/* DataURL OR a local ./assets/... file path into Gemini inlineData.
  */
 function resolveImageToInlinePart(
   source?: string
@@ -1285,7 +1285,7 @@ Wskazówka użytkownika: ${promptHint || 'brak'}`;
             const outFile = path.resolve(aiAssetsDir, filename);
             if (outFile.startsWith(aiAssetsDir + path.sep)) {
               fs.writeFileSync(outFile, Buffer.from(part.inlineData.data, 'base64'));
-              isolatedMotifUrl = `/assets/ai/${filename}`;
+              isolatedMotifUrl = `./assets/ai/${filename}`;
             }
             break;
           }
@@ -1319,7 +1319,7 @@ Wskazówka użytkownika: ${promptHint || 'brak'}`;
             const outFile = path.resolve(aiAssetsDir, filename);
             if (outFile.startsWith(aiAssetsDir + path.sep)) {
               fs.writeFileSync(outFile, Buffer.from(part.inlineData.data, 'base64'));
-              realisticRenderUrl = `/assets/ai/${filename}`;
+              realisticRenderUrl = `./assets/ai/${filename}`;
             }
             break;
           }
@@ -1408,7 +1408,7 @@ Brand accent reference: ${accentHex}. Strict rule: NO explosives or grenades.`;
             res.json({
               ok: true,
               mode: 'gemini_image',
-              imageUrl: `/assets/ai/${filename}`,
+              imageUrl: `./assets/ai/${filename}`,
               appliedSummary: markerSummary || prompt || 'Poprawiono zaznaczone punkty.',
             });
             return;
@@ -1515,7 +1515,7 @@ app.post('/api/ai/realistic-product-mockup', async (req, res) => {
             res.json({
               ok: true,
               mode: 'gemini_image',
-              imageUrl: `/assets/ai/${filename}`,
+              imageUrl: `./assets/ai/${filename}`,
             });
             return;
           }
@@ -1836,7 +1836,7 @@ Dla KAŻDEJ z ${safeGraphics.length} grafik rozpoznaj motyw przewodni (odmiana /
                       const out = path.resolve(aiAssetsDir, fname);
                       if (out.startsWith(aiAssetsDir + path.sep)) {
                         fs.writeFileSync(out, Buffer.from(part.inlineData.data, 'base64'));
-                        prod.aiRenderUrl = `/assets/ai/${fname}`;
+                        prod.aiRenderUrl = `./assets/ai/${fname}`;
                         engineMode = 'gemini_catalog_image_live';
                       }
                       break;
@@ -4097,7 +4097,7 @@ app.post('/api/dillomem/generate', async (req, res) => {
     try {
       if (outFile.startsWith(aiAssetsDir + path.sep)) {
         fs.writeFileSync(outFile, Buffer.from(imageData, 'base64'));
-        savedPublicUrl = `/assets/ai/${filename}`;
+        savedPublicUrl = `./assets/ai/${filename}`;
       }
     } catch {
       // Keep inline dataUrl fallback so image preview ALWAYS works
@@ -4477,10 +4477,10 @@ function broadcastPresenceChange(uid: string, online: boolean) {
 
 function sanitizeAvatarUrl(raw: unknown): string {
   const str = String(raw || '').trim();
-  if (str.startsWith('/assets/') || str.startsWith('https://')) {
+  if (str.startsWith('./assets/') || str.startsWith('https://')) {
     return str.slice(0, 260);
   }
-  return '/assets/avatars/croc_meme_1.jpg';
+  return './assets/avatars/croc_meme_1.jpg';
 }
 
 function clearActiveCall(callId: string) {
