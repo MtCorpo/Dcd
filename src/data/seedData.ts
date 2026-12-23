@@ -17,19 +17,19 @@ import type {
 } from '../types';
 
 export const ASSETS = {
-  brandLogo: '/assets/aistudio/1797105886667_660e16cc.jpg',
-  heroTactical: '/src/assets/images/hero_dillocrocodillo_1796556535354.jpg',
-  heroCroc: '/src/assets/images/hero_dillocrocodillo_1796556535354.jpg',
-  hoodie: '/src/assets/images/product_hoodie_tactical_1796556536393.jpg',
-  tshirt: '/src/assets/images/product_tshirt_street_1796556537882.jpg',
-  plush: '/src/assets/images/product_plush_mascot_1796556538712.jpg',
-  tacticalPack: '/src/assets/images/product_tactical_pack_1796556539601.jpg',
-  phygitalCard: '/src/assets/images/product_phygital_card_1796556540337.jpg',
-  plushSheet1: '/assets/aistudio/1791705487089_52a60209.jpg',
-  plushSheet2: '/assets/aistudio/1791669050920_16ee3bb8.jpg',
-  plushCannabisWhite: '/assets/aistudio/1791668824371_87161cfc.jpg',
-  plushCannabisBlack: '/assets/aistudio/1791679142411_a2121b3f.jpg',
-  marketplaceCatalogFlatlay: '/assets/aistudio/image_a33f81a8.png',
+  brandLogo: './assets/aistudio/1797105886667_660e16cc.jpg',
+  heroTactical: '/src./assets/images/hero_dillocrocodillo_1796556535354.jpg',
+  heroCroc: '/src./assets/images/hero_dillocrocodillo_1796556535354.jpg',
+  hoodie: '/src./assets/images/product_hoodie_tactical_1796556536393.jpg',
+  tshirt: '/src./assets/images/product_tshirt_street_1796556537882.jpg',
+  plush: '/src./assets/images/product_plush_mascot_1796556538712.jpg',
+  tacticalPack: '/src./assets/images/product_tactical_pack_1796556539601.jpg',
+  phygitalCard: '/src./assets/images/product_phygital_card_1796556540337.jpg',
+  plushSheet1: './assets/aistudio/1791705487089_52a60209.jpg',
+  plushSheet2: './assets/aistudio/1791669050920_16ee3bb8.jpg',
+  plushCannabisWhite: './assets/aistudio/1791668824371_87161cfc.jpg',
+  plushCannabisBlack: './assets/aistudio/1791679142411_a2121b3f.jpg',
+  marketplaceCatalogFlatlay: './assets/aistudio/image_a33f81a8.png',
 } as const;
 
 export const DEFAULT_MAP_SETTINGS: MapSettings = {

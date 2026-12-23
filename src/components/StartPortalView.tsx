@@ -14,7 +14,7 @@ interface StartPortalViewProps {
   onOpenSupport?: () => void;
 }
 
-const LOGIN_ARTWORK_SRC = '/assets/aistudio/1797963208885_d2c38fd1.jpg';
+const LOGIN_ARTWORK_SRC = './assets/aistudio/1797963208885_d2c38fd1.jpg';
 const WHATSAPP_URL =
   'https://wa.me/?text=Dillocrocodillo%20-%20Oficjalny%20Portal%20Spolecznosciowo-Edukacyjny%20i%20Informacyjny';
 const X_URL =
