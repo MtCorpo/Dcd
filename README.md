@@ -1,12 +1,10 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+<img width="756" height="1344" alt="6108" src="https://github.com/user-attachments/assets/66afd49e-2b5e-4bdc-9e9a-7ca657afa83b" />
 
 # Run and deploy your AI Studio app
 
 This contains everything you need to run your app locally.
 
-View your app in AI Studio: https://ai.studio/apps/f472e238-ae62-43f6-96b5-568a0cbce98a
+View your app https://dillocrocodilo.ai.studio
 
 ## Run Locally
 
