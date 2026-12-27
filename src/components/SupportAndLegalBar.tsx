@@ -13,6 +13,12 @@ import {
   Zap,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import {
+  CONTACT_TRANSLATOR_INFO,
+  DCD_CONTACT_EMAIL,
+  MTC_CONTACT_PHONE,
+  MTC_CONTACT_PHONE_DISPLAY,
+} from '../lib/contact';
 
 const BLIK_PHONE = '789 967 533';
 const CONTACT_NAME = 'Daniel Leśniak';
@@ -451,6 +457,32 @@ export const SupportAndLegalBar: React.FC = () => {
                   <Phone className="w-3.5 h-3.5" />
                   <span>Zadzwoń</span>
                 </a>
+              </div>
+
+              <div className="p-4 rounded-xl bg-[#0F0D09] border border-[#332C1D] space-y-2">
+                <span className="text-[11px] font-mono uppercase tracking-[0.06em] text-[#9A8F73]">
+                  Kontakt MTC / Dillo Crocodillo
+                </span>
+                <p className="text-sm text-[#D6CAA8] leading-relaxed">
+                  Telefon MTC:{' '}
+                  <a
+                    href={`tel:+48${MTC_CONTACT_PHONE}`}
+                    className="font-mono font-bold text-[#DFB85B] tabular-nums hover:underline"
+                  >
+                    {MTC_CONTACT_PHONE_DISPLAY} (PL)
+                  </a>
+                  <br />
+                  E-mail:{' '}
+                  <a
+                    href={`mailto:${DCD_CONTACT_EMAIL}`}
+                    className="font-semibold text-[#DFB85B] hover:underline break-all"
+                  >
+                    {DCD_CONTACT_EMAIL}
+                  </a>
+                </p>
+                <p className="text-xs text-[#9A8F73] leading-relaxed">
+                  {CONTACT_TRANSLATOR_INFO}
+                </p>
               </div>
             </div>
           </div>

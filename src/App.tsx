@@ -20,6 +20,12 @@ import { AboutView } from './components/AboutView';
 import { RegulationsView } from './components/RegulationsView';
 import { FriendsCallOverlay } from './components/FriendsCallOverlay';
 import { CallProvider } from './context/CallContext';
+import {
+  CONTACT_TRANSLATOR_INFO,
+  DCD_CONTACT_EMAIL,
+  MTC_CONTACT_PHONE,
+  MTC_CONTACT_PHONE_DISPLAY,
+} from './lib/contact';
 import firebaseConfig from '../firebase-applet-config.json';
 
 const ToastStack: React.FC = () => {
@@ -196,6 +202,23 @@ const AppShell: React.FC = () => {
             <p className="max-w-md leading-relaxed">
               © {new Date().getFullYear()} DCD · DilloCrocodillo (MTC Grupa). Monitoring gadów, ochrona lokalizacji wrażliwych, Marketplace oraz paszporty DPP.
             </p>
+            <address className="max-w-md leading-relaxed not-italic">
+              Dillo Crocodillo / DCD (MTC MicroTechCorpo) · tel.{' '}
+              <a
+                href={`tel:+48${MTC_CONTACT_PHONE}`}
+                className="font-mono text-[#D6CAA8] hover:text-[#DFB85B] transition-colors"
+              >
+                {MTC_CONTACT_PHONE_DISPLAY} (PL)
+              </a>{' '}
+              ·{' '}
+              <a
+                href={`mailto:${DCD_CONTACT_EMAIL}`}
+                className="text-[#D6CAA8] hover:text-[#DFB85B] transition-colors break-all"
+              >
+                {DCD_CONTACT_EMAIL}
+              </a>
+              <span className="block mt-1">{CONTACT_TRANSLATOR_INFO}</span>
+            </address>
           </div>
           <nav aria-label="Linki w stopce" className="flex flex-wrap items-center gap-6 font-medium">
             <button
