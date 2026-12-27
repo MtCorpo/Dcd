@@ -19,6 +19,8 @@ import {
 import {
   auth,
   db,
+  appleProvider,
+  facebookProvider,
   googleProvider,
   handleFirestoreError,
   isBootstrappedAdminEmail,
@@ -196,6 +198,8 @@ export interface AppContextValue {
   profile: UserProfile | null;
   isAdmin: boolean;
   signInWithGoogle: () => Promise<boolean>;
+  signInWithFacebook: () => Promise<boolean>;
+  signInWithApple: () => Promise<boolean>;
   logout: () => Promise<void>;
   updateOwnProfile: (patch: {
     displayName?: string;
@@ -1454,6 +1458,31 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return false;
     }
   }, [pushToast]);
+
+  const signInWithSocial = useCallback(
+    async (provider: typeof googleProvider | typeof facebookProvider | typeof appleProvider, label: string): Promise<boolean> => {
+      try {
+        await signInWithPopup(auth, provider);
+        pushToast('Zalogowano pomyślnie', 'Witaj w ekosystemie DCD · DilloCrocodillo.', 'success');
+        return true;
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : `Nie udało się zalogować przez ${label}.`;
+        if (!msg.includes('popup-closed-by-user')) {
+          pushToast('Błąd logowania', msg, 'error');
+        }
+        return false;
+      }
+    },
+    [pushToast]
+  );
+  const signInWithFacebook = useCallback(
+    () => signInWithSocial(facebookProvider, 'Facebook'),
+    [signInWithSocial]
+  );
+  const signInWithApple = useCallback(
+    () => signInWithSocial(appleProvider, 'Apple'),
+    [signInWithSocial]
+  );
 
   const logout = useCallback(async () => {
     await signOut(auth);
@@ -4984,6 +5013,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     profile,
     isAdmin,
     signInWithGoogle,
+    signInWithFacebook,
+    signInWithApple,
     logout,
     updateOwnProfile,
     dbSeeded,

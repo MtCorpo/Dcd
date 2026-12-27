@@ -61,6 +61,8 @@ export const ClientPanel: React.FC = () => {
     profile,
     isAdmin,
     signInWithGoogle,
+    signInWithFacebook,
+    signInWithApple,
     logout,
     updateOwnProfile,
     orders,
@@ -247,7 +249,7 @@ export const ClientPanel: React.FC = () => {
           <BrandLogo variant="full" className="w-48 mx-auto" />
           <h1 className="font-stencil text-2xl sm:text-3xl uppercase tracking-[0.025em] text-[#F5EFE0]">Panel Klienta DCD · DilloCrocodillo</h1>
           <p className="text-sm text-[#B4AA8C] leading-relaxed">
-            Zaloguj się kontem Google, aby przeglądać historię zamówień, odbierać powiadomienia push
+            Zaloguj się jednym profilem MTC (Google, Facebook lub Apple), aby przeglądać historię zamówień, odbierać powiadomienia push
             o realizacji przesyłek oraz zarządzać swoją kolekcją paszportów Phygital NFC (DPP).
           </p>
           <button
@@ -257,6 +259,22 @@ export const ClientPanel: React.FC = () => {
           >
             Zaloguj się przez Google
           </button>
+          <div className="flex flex-wrap justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => void signInWithFacebook()}
+              className="px-6 py-3 text-sm font-semibold rounded-lg bg-[#1877F2] text-white hover:opacity-90 transition-opacity cursor-pointer"
+            >
+              Zaloguj się przez Facebook
+            </button>
+            <button
+              type="button"
+              onClick={() => void signInWithApple()}
+              className="px-6 py-3 text-sm font-semibold rounded-lg bg-black text-white border border-[#332C1D] hover:opacity-90 transition-opacity cursor-pointer"
+            >
+              Zaloguj się przez Apple
+            </button>
+          </div>
         </div>
       </section>
     );

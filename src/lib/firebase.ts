@@ -1,5 +1,5 @@
 import { initializeApp } from 'firebase/app';
-import { getAuth, GoogleAuthProvider } from 'firebase/auth';
+import { FacebookAuthProvider, getAuth, GoogleAuthProvider, OAuthProvider } from 'firebase/auth';
 import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
 
@@ -9,6 +9,16 @@ export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
+
+// Jeden profil MTC: logowanie social przez Firebase Auth.
+// Dostawcy wymagają włączenia w konsoli Firebase (Facebook: aplikacja
+// Meta, Apple: konto Apple Developer). WhatsApp i Instagram nie mają
+// dostawcy Firebase Auth — służą tylko jako kontakt/link do profilu.
+export const facebookProvider = new FacebookAuthProvider();
+facebookProvider.addScope('email');
+export const appleProvider = new OAuthProvider('apple.com');
+appleProvider.addScope('email');
+appleProvider.addScope('name');
 
 export const BOOTSTRAPPED_ADMIN_EMAIL = 'rec.global2@gmail.com';
 export const BOOTSTRAPPED_ADMIN_EMAILS = [
