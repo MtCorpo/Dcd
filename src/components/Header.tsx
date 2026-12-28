@@ -71,7 +71,7 @@ export const Header: React.FC = () => {
         >
           <BrandLogo
             variant="full"
-            className="h-11 w-[120px] sm:h-12 sm:w-[132px] transition-transform duration-200 group-hover:scale-[1.03]"
+            className="h-11 w-[118px] sm:h-12 sm:w-[128px]"
           />
         </button>
 

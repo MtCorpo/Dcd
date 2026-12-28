@@ -342,12 +342,12 @@ export const MarketplaceView: React.FC = () => {
       </div>
 
       <div className="rounded-xl bg-[#100E09] border border-[#DFB85B]/40 p-4 flex flex-col sm:flex-row items-center gap-4">
-        <SafeImage src={DCD_BRAND_STANDARD.mainLogoImage} alt="Główne logo DilloCrocodillo — napis z koroną" className="w-full sm:w-56 aspect-square object-cover rounded-lg border border-[#4D422B]" />
+        <SafeImage src={DCD_BRAND_STANDARD.mainLogoImage} alt="Główne logo DilloCrocodillo — napis z koroną" className="w-full sm:w-56 aspect-square object-contain bg-[#0B0A07] p-2 rounded-lg border border-[#4D422B]" />
         <div className="space-y-1 text-sm text-[#D6CAA8]">
           <p className="font-semibold text-[#F5EFE0]">{DCD_BRAND_STANDARD.mainLogo}</p>
           <p>{DCD_BRAND_STANDARD.labelStandard}. {DCD_BRAND_STANDARD.rule}</p>
           <p className="pt-2 font-mono text-[11px] uppercase tracking-wider text-[#DFB85B]">Podgląd brandu · logo / metki / zawieszki</p>
-          <div className="flex flex-wrap gap-2 pt-1">{DCD_BRAND_STANDARD.labelImages.map((src,i)=>(<SafeImage key={i} src={src} alt={`Metka standard DCD ${i+1}`} className="h-14 w-32 object-contain bg-[#0B0A07] rounded border border-[#332C1D]" />))}{DCD_BRAND_STANDARD.hangtagImages.map((src,i)=>(<SafeImage key={`z${i}`} src={src} alt={`Zawieszka brandu DCD ${i+1}`} className="h-14 w-20 object-contain bg-[#0B0A07] rounded border border-[#332C1D]" />))}</div>
+          <div className="flex flex-wrap gap-2 pt-1">{DCD_BRAND_STANDARD.labelImages.map((src,i)=>(<SafeImage key={i} src={src} alt={`Metka standard DCD ${i+1}`} className="h-16 w-36 object-contain bg-[#0B0A07] p-1.5 rounded border border-[#332C1D]" />))}{DCD_BRAND_STANDARD.hangtagImages.map((src,i)=>(<SafeImage key={`z${i}`} src={src} alt={`Zawieszka brandu DCD ${i+1}`} className="h-16 w-24 object-contain bg-[#0B0A07] p-1.5 rounded border border-[#332C1D]" />))}</div>
         </div>
       </div>
 
@@ -531,7 +531,7 @@ export const MarketplaceView: React.FC = () => {
                 collectionFilter === 'all' ? 'border-[#DFB85B] bg-[#191E15]' : 'border-[#332C1D] bg-[#15120C] hover:border-[#4D422B]'
               }`}
             >
-              <div className="aspect-[16/9] bg-[#0F0D09]">
+              <div className="aspect-[6/5] bg-[#0F0D09]">
                 <SafeImage src={activeProducts[0]?.imageUrl} alt="Wszystkie kolekcje Dillo Crocodillo" className="w-full h-full object-cover" />
               </div>
               <div className="p-2.5 text-xs font-semibold text-[#F5EFE0]">Wszystkie kolekcje ({activeProducts.length})</div>
@@ -547,7 +547,7 @@ export const MarketplaceView: React.FC = () => {
                     collectionFilter === col ? 'border-[#DFB85B] bg-[#191E15]' : 'border-[#332C1D] bg-[#15120C] hover:border-[#4D422B]'
                   }`}
                 >
-                  <div className="aspect-[16/9] bg-[#0F0D09]">
+                  <div className="aspect-[6/5] bg-[#0F0D09]">
                     <SafeImage src={inCol[0]?.imageUrl} alt={`Kolekcja ${col} — miniaturka produktu`} fallbackLabel={col} className="w-full h-full object-cover" />
                   </div>
                   <div className="p-2.5 text-xs font-semibold text-[#F5EFE0]">{col} ({inCol.length})</div>
@@ -791,15 +791,15 @@ export const MarketplaceView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => openPdp(product)}
-                  className="relative block w-full aspect-[4/3] bg-[#0F0D09] overflow-hidden text-left cursor-pointer"
+                  className="relative block w-full aspect-[6/5] bg-[#0F0D09] overflow-hidden text-left cursor-pointer"
                 >
                   <SafeImage
                     src={product.imageUrl}
                     alt={product.name}
                     cropQuadrant={product.imageCrop || 'none'}
-                    className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                    className="w-full h-full object-cover"
                   />
-                  <img src={DCD_BRAND_STANDARD.labelImages[1]} alt="Znak markowy DilloCrocodillo" className="absolute bottom-2.5 left-2.5 h-9 w-16 object-contain bg-[#0B0A07]/90 rounded border border-[#DFB85B]/60 pointer-events-none" />
+                  <img src={DCD_BRAND_STANDARD.labelImages[1]} alt="Znak markowy DilloCrocodillo" className="absolute bottom-2.5 left-2.5 h-11 w-[76px] object-contain bg-[#0B0A07]/90 p-1 rounded border border-[#DFB85B]/60 pointer-events-none" />
                   <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 pointer-events-none">
                     <span className="px-2 py-0.5 rounded bg-black/75 border border-[#4D422B] font-mono text-[10px] text-[#E4CA86] uppercase">
                       // {product.genderAge || 'unisex'}
@@ -970,7 +970,7 @@ export const MarketplaceView: React.FC = () => {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="md:col-span-6 bg-[#0F0D09] flex flex-col justify-between min-h-[260px]">
-              <div className="relative flex-1 min-h-[240px]">
+              <div className="relative w-full aspect-[6/5]">
                 <SafeImage
                   src={pdpActiveImage || selectedProduct.imageUrl}
                   alt={selectedProduct.name}
@@ -989,7 +989,7 @@ export const MarketplaceView: React.FC = () => {
                       key={`${imgUrl}-${idx}`}
                       type="button"
                       onClick={() => setPdpActiveImage(imgUrl)}
-                      className={`w-16 h-12 rounded overflow-hidden border cursor-pointer ${
+                      className={`w-20 aspect-[6/5] rounded overflow-hidden border cursor-pointer ${
                         (pdpActiveImage || selectedProduct.imageUrl) === imgUrl
                           ? 'border-[#DFB85B]'
                           : 'border-[#332C1D] opacity-70 hover:opacity-100'
