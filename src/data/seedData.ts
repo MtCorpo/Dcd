@@ -15,7 +15,9 @@ import type {
   SiteInterfaceConfig,
   ZooScoutDiscovery,
 } from '../types';
-import { DILLO_IMAGES } from './dilloCollectionImages';
+import { DILLO_IMAGES as DILLO_IMAGES_1 } from './dilloCollectionImages';
+import { DILLO_IMAGES_2 } from './dilloCollectionImages2';
+const DILLO_IMAGES: Record<string,string> = { ...DILLO_IMAGES_1, ...DILLO_IMAGES_2 };
 
 export const ASSETS = {
   brandLogo: './assets/aistudio/1797105886667_660e16cc.jpg',
