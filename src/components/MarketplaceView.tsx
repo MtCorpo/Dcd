@@ -346,7 +346,8 @@ export const MarketplaceView: React.FC = () => {
         <div className="space-y-1 text-sm text-[#D6CAA8]">
           <p className="font-semibold text-[#F5EFE0]">{DCD_BRAND_STANDARD.mainLogo}</p>
           <p>{DCD_BRAND_STANDARD.labelStandard}. {DCD_BRAND_STANDARD.rule}</p>
-          <div className="flex gap-2 pt-1">{DCD_BRAND_STANDARD.labelImages.map((src,i)=>(<SafeImage key={i} src={src} alt={`Metka standard DCD ${i+1}`} className="h-10 w-24 object-cover rounded border border-[#332C1D]" />))}</div>
+          <p className="pt-2 font-mono text-[11px] uppercase tracking-wider text-[#DFB85B]">Podgląd brandu · logo / metki / zawieszki</p>
+          <div className="flex flex-wrap gap-2 pt-1">{DCD_BRAND_STANDARD.labelImages.map((src,i)=>(<SafeImage key={i} src={src} alt={`Metka standard DCD ${i+1}`} className="h-14 w-32 object-cover rounded border border-[#332C1D]" />))}{DCD_BRAND_STANDARD.hangtagImages.map((src,i)=>(<SafeImage key={`z${i}`} src={src} alt={`Zawieszka brandu DCD ${i+1}`} className="h-14 w-20 object-cover rounded border border-[#332C1D]" />))}</div>
         </div>
       </div>
 
