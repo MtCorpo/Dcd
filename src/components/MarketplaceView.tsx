@@ -25,6 +25,7 @@ import {
   GENDER_AGE_LABELS,
 } from '../types';
 import { SafeImage } from './SafeImage';
+import { DCD_BRAND_STANDARD } from '../data/seedData';
 
 const ALL_CATEGORIES: ProductCategory[] = ACTIVE_MARKETPLACE_CATEGORIES;
 
@@ -310,7 +311,7 @@ export const MarketplaceView: React.FC = () => {
           </h1>
           <p className="text-sm text-[#B4AA8C] leading-relaxed">
             {activeProducts.length > 0
-              ? 'Odzież Street & Tactical (koszulki, bluzy, kurtki, spodnie cargo, czapki), maskotki Dillo, figurki 3D, militaria, farby Street Art, akcesoria oraz karty Phygital NFC z paszportem DPP.'
+              ? 'Idealny marketplace Dillo Crocodillo: kolekcje limited edition, odzież wyłącznie na zamówienie bez nadprodukcji i magazynów. Koszulki 170–500 zł, bluzy 260–500 zł, czapki 199–300 zł, bomberki 450–700 zł, pluszaki 30 cm 200–250 zł / 40 cm 300–350 zł / 200 cm 1200–1500 zł. Koszyk demo, płatności nieaktywne.'
               : `Kategorie katalogowe Marketplace DCD. Artykuły zostały wyczyszczone — dostępnych jest ${ALL_CATEGORIES.length} osobnych kategorii gotowych pod nowe dropy i wdrożenia.`}
           </p>
         </div>
@@ -334,8 +335,17 @@ export const MarketplaceView: React.FC = () => {
             className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold rounded-lg bg-[#DFB85B] text-[#0B0A07] hover:bg-[#ECC972] transition-colors whitespace-nowrap shrink-0 tabular-nums cursor-pointer"
           >
             <ShoppingBag className="w-4 h-4" />
-            Koszyk ({cartCount})
+            Koszyk demo ({cartCount})
           </button>
+        </div>
+      </div>
+
+      <div className="rounded-xl bg-[#100E09] border border-[#DFB85B]/40 p-4 flex flex-col sm:flex-row items-center gap-4">
+        <SafeImage src={DCD_BRAND_STANDARD.mainLogoImage} alt="Główne logo DilloCrocodillo — napis z koroną" className="w-full sm:w-64 aspect-[16/9] object-cover rounded-lg" />
+        <div className="space-y-1 text-sm text-[#D6CAA8]">
+          <p className="font-semibold text-[#F5EFE0]">{DCD_BRAND_STANDARD.mainLogo}</p>
+          <p>{DCD_BRAND_STANDARD.labelStandard}. {DCD_BRAND_STANDARD.rule}</p>
+          <div className="flex gap-2 pt-1">{DCD_BRAND_STANDARD.labelImages.map((src,i)=>(<SafeImage key={i} src={src} alt={`Metka standard DCD ${i+1}`} className="h-10 w-24 object-cover rounded border border-[#332C1D]" />))}</div>
         </div>
       </div>
 
@@ -767,7 +777,8 @@ export const MarketplaceView: React.FC = () => {
           {filtered.map((product) => {
             const activeVar = cardVariants[product.id] || product.variants[0] || 'Standard';
             const displayPrice = resolveProductVariantPrice(product, activeVar);
-            const outOfStock = product.stock <= 0;
+            const madeToOrder = product.dropName.includes('Limited Edition') || product.description.includes('na zamówienie');
+            const outOfStock = !madeToOrder && product.stock <= 0;
             const lowStock = product.stock > 0 && product.stock <= 10;
 
             return (
@@ -812,7 +823,7 @@ export const MarketplaceView: React.FC = () => {
                         {CATEGORY_LABELS[product.category]} · {product.collection || product.dropName}
                       </span>
                       <span className="font-mono text-[11px] shrink-0">
-                        {outOfStock ? 'Brak' : lowStock ? `Ost. ${product.stock}` : 'Magazyn OK'}
+                        {madeToOrder ? 'Limited · na zamówienie' : outOfStock ? 'Brak' : lowStock ? `Ost. ${product.stock}` : 'Magazyn OK'}
                       </span>
                     </div>
                     <button
@@ -880,7 +891,7 @@ export const MarketplaceView: React.FC = () => {
                           }}
                           className="px-3.5 py-2 text-xs font-semibold rounded-lg bg-[#DFB85B] text-[#0B0A07] hover:bg-[#ECC972] disabled:opacity-40 disabled:cursor-not-allowed transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                         >
-                          {product.pricePln <= 0 ? 'Demo · wkrótce' : outOfStock ? 'Wyprzedany' : 'Dodaj'}
+                          {outOfStock ? 'Wyprzedany' : 'Dodaj · demo'}
                         </button>
                       </div>
                     </div>
@@ -1014,7 +1025,7 @@ export const MarketplaceView: React.FC = () => {
                       : 'Cena do decyzji Mikro · demo'}
                   </span>
                   <span className="text-xs text-[#B4AA8C] tabular-nums">
-                    {selectedProduct.pricePln > 0 ? `Stan magazynowy: ${selectedProduct.stock} szt.` : 'Eco made-to-order · płatności nieaktywne'}
+                    {'Limited edition · produkcja na zamówienie, bez magazynów · płatności nieaktywne'}
                   </span>
                 </div>
 
