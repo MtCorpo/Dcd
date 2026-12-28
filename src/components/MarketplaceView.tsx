@@ -69,6 +69,7 @@ export const MarketplaceView: React.FC = () => {
   const [selectedVariant, setSelectedVariant] = useState<string>('');
   const [pdpActiveImage, setPdpActiveImage] = useState<string>('');
   const [cardVariants, setCardVariants] = useState<Record<string, string>>({});
+  const [visibleCount, setVisibleCount] = useState(48);
 
   // Phygital NFC / DPP pairing panel state
   const pairSectionRef = useRef<HTMLDivElement | null>(null);
@@ -774,7 +775,7 @@ export const MarketplaceView: React.FC = () => {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
-          {filtered.map((product) => {
+          {filtered.slice(0, visibleCount).map((product) => {
             const activeVar = cardVariants[product.id] || product.variants[0] || 'Standard';
             const displayPrice = resolveProductVariantPrice(product, activeVar);
             const madeToOrder = product.dropName.includes('Limited Edition') || product.description.includes('na zamówienie');
@@ -900,6 +901,13 @@ export const MarketplaceView: React.FC = () => {
               </article>
             );
           })}
+        </div>
+      )}
+      {filtered.length > visibleCount && (
+        <div className="text-center pt-2">
+          <button type="button" onClick={() => setVisibleCount((c) => c + 48)} className="px-6 py-3 text-sm font-semibold rounded-lg bg-[#DFB85B] text-[#0B0A07] hover:bg-[#ECC972] cursor-pointer">
+            Pokaż więcej produktów ({visibleCount} / {filtered.length})
+          </button>
         </div>
       )}
 
