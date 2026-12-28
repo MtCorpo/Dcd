@@ -841,16 +841,16 @@ export const CATEGORY_LABELS: Record<ProductCategory, string> = {
 };
 
 export const ACTIVE_MARKETPLACE_CATEGORIES: ProductCategory[] = [
-  'koszulki',
-  'bluzy',
   'kurtki',
-  'spodnie',
   'czapki',
+  'bluzy',
+  'koszulki',
+  'spodnie',
+  'akcesoria',
   'maskotki',
   'figurki_3d',
   'militaria',
   'farby_spraye',
-  'akcesoria',
   'akcesoria_palacze',
   'upominki',
   'phygital',
