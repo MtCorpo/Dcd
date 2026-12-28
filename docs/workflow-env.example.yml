@@ -1,0 +1,49 @@
+# PRZYKŁAD — nie jest to aktywny workflow.
+# Mikro: po nadaniu uprawnienia GitHub Workflows skopiuj ten plik do
+# .github/workflows/pages.yml i wpisz sekrety w Settings → Secrets
+# and variables → Actions. Wartości nigdy w repo ani w czacie.
+# Dziś Pages serwuje committed dist/ — ten workflow nic nie zmienia,
+# dopóki nie zostanie świadomie włączony.
+name: pages (przykład env MTC)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      # Firebase — jeden projekt AI Studio MTC (opcjonalne nadpisanie
+      # konfiguracji appletu; bez sekretów działa konfiguracja z repo)
+      VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
+      VITE_FIREBASE_AUTH_DOMAIN: ${{ secrets.VITE_FIREBASE_AUTH_DOMAIN }}
+      VITE_FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
+      VITE_FIREBASE_STORAGE_BUCKET: ${{ secrets.VITE_FIREBASE_STORAGE_BUCKET }}
+      VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.VITE_FIREBASE_MESSAGING_SENDER_ID }}
+      VITE_FIREBASE_APP_ID: ${{ secrets.VITE_FIREBASE_APP_ID }}
+      # Google Maps — obecny klucz AI Studio, ograniczony do
+      # referrerów mtcorpo.github.io/* w Google Cloud
+      VITE_GOOGLE_MAPS_API_KEY: ${{ secrets.VITE_GOOGLE_MAPS_API_KEY }}
+      # Stripe — tylko publishable key testowy (demo). Secret key
+      # nigdy tu i nigdy z prefiksem VITE_: tylko backend poza Pages.
+      VITE_STRIPE_PUBLISHABLE_KEY: ${{ secrets.VITE_STRIPE_PUBLISHABLE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/deploy-pages@v4
