@@ -10,6 +10,13 @@ export default defineConfig(() => {
     build: {
       rollupOptions: {
         input: {index: path.resolve(__dirname, 'app.html')},
+        output: {
+          // Osobny chunk z grafikami kolekcji: dist publikowany jest jako
+          // pliki tekstowe w repo (GitHub Pages serwuje committed dist/),
+          // więc żaden plik nie może być za duży na push.
+          manualChunks: (id: string) =>
+            id.includes('dilloCollectionImages') ? 'dillo-images' : undefined,
+        },
       },
     },
     plugins: [

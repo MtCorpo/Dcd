@@ -690,12 +690,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
 
       if (productsSnap && !productsSnap.empty) {
-        setProducts(
-          productsSnap.docs.map((d) => ({
-            ...(d.data() as Omit<Product, 'id'>),
-            id: d.id,
-          }))
-        );
+        // Katalog kolekcji DCD (seed) zawsze widoczny w marketplace demo;
+        // produkty z Firestore dokładamy/aktualizujemy po id, nigdy nie
+        // zastępują całego katalogu (inaczej pusta/stara baza = 0 produktów).
+        const remote = productsSnap.docs.map((d) => ({
+          ...(d.data() as Omit<Product, 'id'>),
+          id: d.id,
+        }));
+        const byId = new Map(INITIAL_PRODUCTS.map((p) => [p.id, p]));
+        for (const p of remote) {
+          if (p && p.name && p.category) byId.set(p.id, { ...byId.get(p.id), ...p } as Product);
+        }
+        setProducts(Array.from(byId.values()));
         setDbSeeded(true);
       } else {
         setProducts(INITIAL_PRODUCTS);
