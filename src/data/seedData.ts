@@ -20,7 +20,7 @@ import { DILLO_IMAGES_2 } from './dilloCollectionImages2';
 const DILLO_IMAGES: Record<string,string> = { ...DILLO_IMAGES_1, ...DILLO_IMAGES_2 };
 
 export const ASSETS = {
-  brandLogo: DILLO_IMAGES['dcd-logo-glowne-napis-korona'], // główne logo: napis DilloCrocodillo z koroną, jeden wzór wszędzie (nagłówek, marketplace, metki)
+  brandLogo: DILLO_IMAGES['dcd-logo76-korona-biala-napis'], // główne logo plansza 76: napis DilloCrocodillo z białą koroną, jeden wzór wszędzie (nagłówek, marketplace, metki, karty)
   heroTactical: './src/assets/images/hero_dillocrocodillo_1796556535354.jpg',
   heroCroc: './src/assets/images/hero_dillocrocodillo_1796556535354.jpg',
   hoodie: './src/assets/images/product_hoodie_tactical_1796556536393.jpg',
@@ -36,10 +36,10 @@ export const ASSETS = {
 } as const;
 
 export const DCD_BRAND_STANDARD = {
-  mainLogo: 'Napis DilloCrocodillo z koroną — jeden główny wzór logo brandu',
-  mainLogoImage: DILLO_IMAGES['dcd-logo-glowne-napis-korona'],
-  labelStandard: 'Jeden wzór metek: korona biała / głowa krokodyla srebrna / korona złota',
-  labelImages: [DILLO_IMAGES['dcd-metka-standard-korona-biala'], DILLO_IMAGES['dcd-metka-standard-glowa-srebrna'], DILLO_IMAGES['dcd-metka-standard-korona-zlota']],
+  mainLogo: 'DilloCrocodillo — napis z białą koroną, głowa krokodyla srebrna, napis ze złotą koroną (plansza 76) — jeden główny znak markowy wszędzie',
+  mainLogoImage: DILLO_IMAGES['dcd-logo76-plansza'],
+  labelStandard: 'Jeden wzór metek z planszy 76: napis z białą koroną / głowa krokodyla srebrna / napis ze złotą koroną',
+  labelImages: [DILLO_IMAGES['dcd-logo76-korona-biala-napis'], DILLO_IMAGES['dcd-logo76-glowa-srebrna'], DILLO_IMAGES['dcd-logo76-korona-zlota-napis']],
   rule: 'Wszystko dzielone na naszywki i hafty. Kolekcje limited edition, odzież wyłącznie na zamówienie, bez nadprodukcji i magazynów. Płatności nieaktywne — koszyk demo.',
 } as const;
 

@@ -342,7 +342,7 @@ export const MarketplaceView: React.FC = () => {
       </div>
 
       <div className="rounded-xl bg-[#100E09] border border-[#DFB85B]/40 p-4 flex flex-col sm:flex-row items-center gap-4">
-        <SafeImage src={DCD_BRAND_STANDARD.mainLogoImage} alt="Główne logo DilloCrocodillo — napis z koroną" className="w-full sm:w-64 aspect-[16/9] object-cover rounded-lg" />
+        <SafeImage src={DCD_BRAND_STANDARD.mainLogoImage} alt="Główne logo DilloCrocodillo — napis z koroną" className="w-full sm:w-56 aspect-square object-cover rounded-lg border border-[#4D422B]" />
         <div className="space-y-1 text-sm text-[#D6CAA8]">
           <p className="font-semibold text-[#F5EFE0]">{DCD_BRAND_STANDARD.mainLogo}</p>
           <p>{DCD_BRAND_STANDARD.labelStandard}. {DCD_BRAND_STANDARD.rule}</p>
@@ -798,6 +798,7 @@ export const MarketplaceView: React.FC = () => {
                     cropQuadrant={product.imageCrop || 'none'}
                     className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
                   />
+                  <img src={DCD_BRAND_STANDARD.labelImages[1]} alt="Znak markowy DilloCrocodillo" className="absolute bottom-2.5 left-2.5 h-9 w-14 object-cover rounded border border-[#DFB85B]/60 pointer-events-none" />
                   <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 pointer-events-none">
                     <span className="px-2 py-0.5 rounded bg-black/75 border border-[#4D422B] font-mono text-[10px] text-[#E4CA86] uppercase">
                       // {product.genderAge || 'unisex'}
