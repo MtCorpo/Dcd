@@ -347,7 +347,7 @@ export const MarketplaceView: React.FC = () => {
           <p className="font-semibold text-[#F5EFE0]">{DCD_BRAND_STANDARD.mainLogo}</p>
           <p>{DCD_BRAND_STANDARD.labelStandard}. {DCD_BRAND_STANDARD.rule}</p>
           <p className="pt-2 font-mono text-[11px] uppercase tracking-wider text-[#DFB85B]">Podgląd brandu · logo / metki / zawieszki</p>
-          <div className="flex flex-wrap gap-2 pt-1">{DCD_BRAND_STANDARD.labelImages.map((src,i)=>(<SafeImage key={i} src={src} alt={`Metka standard DCD ${i+1}`} className="h-14 w-32 object-cover rounded border border-[#332C1D]" />))}{DCD_BRAND_STANDARD.hangtagImages.map((src,i)=>(<SafeImage key={`z${i}`} src={src} alt={`Zawieszka brandu DCD ${i+1}`} className="h-14 w-20 object-cover rounded border border-[#332C1D]" />))}</div>
+          <div className="flex flex-wrap gap-2 pt-1">{DCD_BRAND_STANDARD.labelImages.map((src,i)=>(<SafeImage key={i} src={src} alt={`Metka standard DCD ${i+1}`} className="h-14 w-32 object-contain bg-[#0B0A07] rounded border border-[#332C1D]" />))}{DCD_BRAND_STANDARD.hangtagImages.map((src,i)=>(<SafeImage key={`z${i}`} src={src} alt={`Zawieszka brandu DCD ${i+1}`} className="h-14 w-20 object-contain bg-[#0B0A07] rounded border border-[#332C1D]" />))}</div>
         </div>
       </div>
 
@@ -799,7 +799,7 @@ export const MarketplaceView: React.FC = () => {
                     cropQuadrant={product.imageCrop || 'none'}
                     className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
                   />
-                  <img src={DCD_BRAND_STANDARD.labelImages[1]} alt="Znak markowy DilloCrocodillo" className="absolute bottom-2.5 left-2.5 h-9 w-14 object-cover rounded border border-[#DFB85B]/60 pointer-events-none" />
+                  <img src={DCD_BRAND_STANDARD.labelImages[1]} alt="Znak markowy DilloCrocodillo" className="absolute bottom-2.5 left-2.5 h-9 w-16 object-contain bg-[#0B0A07]/90 rounded border border-[#DFB85B]/60 pointer-events-none" />
                   <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 pointer-events-none">
                     <span className="px-2 py-0.5 rounded bg-black/75 border border-[#4D422B] font-mono text-[10px] text-[#E4CA86] uppercase">
                       // {product.genderAge || 'unisex'}
