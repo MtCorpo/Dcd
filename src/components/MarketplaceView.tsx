@@ -506,6 +506,45 @@ export const MarketplaceView: React.FC = () => {
 
       {/* Multi-level Filters & Search */}
       <div className="space-y-4">
+        {/* Collection category tiles with client thumbnails */}
+        <div>
+          <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#E4CA86] mb-2">
+            Kategorie kolekcji Dillo Crocodillo · {collections.length} kolekcji · {activeProducts.length} produktów demo
+          </p>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5" role="group" aria-label="Kategorie kolekcji">
+            <button
+              type="button"
+              onClick={() => setCollectionFilter('all')}
+              className={`text-left rounded-xl border overflow-hidden cursor-pointer transition-colors ${
+                collectionFilter === 'all' ? 'border-[#DFB85B] bg-[#191E15]' : 'border-[#332C1D] bg-[#15120C] hover:border-[#4D422B]'
+              }`}
+            >
+              <div className="aspect-[16/9] bg-[#0F0D09]">
+                <SafeImage src={activeProducts[0]?.imageUrl} alt="Wszystkie kolekcje Dillo Crocodillo" className="w-full h-full object-cover" />
+              </div>
+              <div className="p-2.5 text-xs font-semibold text-[#F5EFE0]">Wszystkie kolekcje ({activeProducts.length})</div>
+            </button>
+            {collections.map((col) => {
+              const inCol = activeProducts.filter((p) => p.collection === col);
+              return (
+                <button
+                  key={col}
+                  type="button"
+                  onClick={() => setCollectionFilter(collectionFilter === col ? 'all' : col)}
+                  className={`text-left rounded-xl border overflow-hidden cursor-pointer transition-colors ${
+                    collectionFilter === col ? 'border-[#DFB85B] bg-[#191E15]' : 'border-[#332C1D] bg-[#15120C] hover:border-[#4D422B]'
+                  }`}
+                >
+                  <div className="aspect-[16/9] bg-[#0F0D09]">
+                    <SafeImage src={inCol[0]?.imageUrl} alt={`Kolekcja ${col} — miniaturka produktu`} fallbackLabel={col} className="w-full h-full object-cover" />
+                  </div>
+                  <div className="p-2.5 text-xs font-semibold text-[#F5EFE0]">{col} ({inCol.length})</div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         {/* Category Tabs */}
         <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Kategorie produktów">
           <button
@@ -818,7 +857,7 @@ export const MarketplaceView: React.FC = () => {
                     <div className="pt-3 border-t border-[#332C1D] flex items-center justify-between gap-3">
                       <div>
                         <div className="font-mono text-base font-semibold text-[#F5EFE0] tabular-nums">
-                          {displayPrice} PLN
+                          {product.pricePln > 0 ? `${displayPrice} PLN` : 'Cena do decyzji Mikro · demo'}
                         </div>
                         <div className="text-[10px] font-mono text-[#9A8F73]">
                           {product.patronageSharePct ?? 12}% na ochronę gadów
@@ -841,7 +880,7 @@ export const MarketplaceView: React.FC = () => {
                           }}
                           className="px-3.5 py-2 text-xs font-semibold rounded-lg bg-[#DFB85B] text-[#0B0A07] hover:bg-[#ECC972] disabled:opacity-40 disabled:cursor-not-allowed transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                         >
-                          {outOfStock ? 'Wyprzedany' : 'Dodaj'}
+                          {product.pricePln <= 0 ? 'Demo · wkrótce' : outOfStock ? 'Wyprzedany' : 'Dodaj'}
                         </button>
                       </div>
                     </div>
@@ -970,14 +1009,12 @@ export const MarketplaceView: React.FC = () => {
 
                 <div className="flex items-baseline justify-between border-y border-[#332C1D] py-3">
                   <span className="font-mono text-2xl font-semibold text-[#F5EFE0] tabular-nums">
-                    {resolveProductVariantPrice(
-                      selectedProduct,
-                      selectedVariant || selectedProduct.variants[0] || 'Standard'
-                    )}{' '}
-                    PLN
+                    {selectedProduct.pricePln > 0
+                      ? `${resolveProductVariantPrice(selectedProduct, selectedVariant || selectedProduct.variants[0] || 'Standard')} PLN`
+                      : 'Cena do decyzji Mikro · demo'}
                   </span>
                   <span className="text-xs text-[#B4AA8C] tabular-nums">
-                    Stan magazynowy: {selectedProduct.stock} szt.
+                    {selectedProduct.pricePln > 0 ? `Stan magazynowy: ${selectedProduct.stock} szt.` : 'Eco made-to-order · płatności nieaktywne'}
                   </span>
                 </div>
 

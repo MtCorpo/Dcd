@@ -61,6 +61,7 @@ export const SafeImage: React.FC<SafeImageProps> = ({
           onError={() => setFailed(true)}
           className={`w-full h-full object-cover scale-[2.02] ${QUADRANT_ORIGIN[cropQuadrant]}`}
           loading="lazy"
+          decoding="async"
         />
       </div>
     );
@@ -74,6 +75,7 @@ export const SafeImage: React.FC<SafeImageProps> = ({
       onError={() => setFailed(true)}
       className={className}
       loading="lazy"
+      decoding="async"
     />
   );
 };
