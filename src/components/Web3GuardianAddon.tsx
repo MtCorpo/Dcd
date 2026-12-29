@@ -48,7 +48,7 @@ export const Web3GuardianAddon: React.FC = () => {
             <p className="text-xs text-[#B4AA8C] max-w-2xl leading-relaxed">
               Opcjonalny moduł Web3 działa niezależnie od zakupów tradycyjnych. Połącz MetaMask / Phantom /
               Coinbase / Ledger lub utwórz natychmiastowe konto bezkryptowalutowe Passkey / E-mail AA, aby
-              odbierać tokeny $DCD przypisane do gadów DilloCrocodillo i głosować w DAO Conservation.
+              odbierać tokeny $DCD. Funkcja cyfrowego opiekuna jest obecnie niedostępna.
             </p>
           </div>
 
@@ -60,7 +60,7 @@ export const Web3GuardianAddon: React.FC = () => {
             <div className="font-mono text-2xl font-bold text-[#DFB85B] mt-0.5">
               {web3Session.dcdMemcoinBalance} $DCD
             </div>
-            <div className="text-[11px] text-[#9A8F73]">Wartość wsparcia ochrony gadów</div>
+            <div className="text-[11px] text-[#9A8F73]">Opiekun Cyfrowy — niedostępny</div>
           </div>
         </div>
 

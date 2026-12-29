@@ -456,7 +456,7 @@ export const ClientPanel: React.FC = () => {
               {web3Session.dcdMemcoinBalance} $DCD
             </p>
             <p className="text-[11px] text-[#9A8F73]">
-              Opiekunowie: {myGuardianPassports.length} · {web3Session.connected ? 'Web3 WŁ.' : 'AA Ready'}
+              Opiekun Cyfrowy: niedostępny · {web3Session.connected ? 'Web3 WŁ.' : 'AA Ready'}
             </p>
           </div>
           <button
@@ -479,7 +479,7 @@ export const ClientPanel: React.FC = () => {
               { id: 'zoo', label: `Cyfrowy ZOO (${activeZooResCount})`, icon: Ticket },
               {
                 id: 'guardian',
-                label: `Opiekun Cyfrowy (${myGuardianPassports.length})`,
+                label: 'Opiekun Cyfrowy — niedostępny',
                 icon: HeartHandshake,
               },
               { id: 'web3', label: 'Web3, $DCD & DAO', icon: Wallet },
@@ -1055,6 +1055,10 @@ export const ClientPanel: React.FC = () => {
           {/* GUARDIAN PASSPORTS TAB (PRIVATE TO GUARDIAN + ADMIN) */}
           {tab === 'guardian' && (
             <div className="space-y-5">
+              <div className="bg-[#15120C] border border-[#4D422B] rounded-xl p-5 text-sm text-[#D6CAA8] space-y-1">
+                <p className="font-semibold text-[#F5EFE0]">Opiekun Cyfrowy — niedostępny</p>
+                <p className="text-xs">Funkcja cyfrowego opiekuna jest obecnie niedostępna. Nie przyjmujemy zapisów ani wpłat na ten program.</p>
+              </div>
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
                   <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#10B981]">
@@ -1081,9 +1085,8 @@ export const ClientPanel: React.FC = () => {
                       Nie masz jeszcze aktywnego paszportu Opiekuna Cyfrowego
                     </p>
                     <p className="text-xs text-[#B4AA8C] leading-relaxed">
-                      Wybierz gada z Mapy Live lub Atlasu ZOO i dołącz do programu Opiekuna Cyfrowego.
-                      Otrzymasz prywatny paszport z aktualizacjami żywienia, zdrowia, 10–15% wsparciem z
-                      dropów oraz kwalifikacją do wypraw terenowych DCD.
+                      Funkcja cyfrowego opiekuna jest obecnie niedostępna. Nie przyjmujemy zapisów
+                      ani wpłat na ten program.
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center justify-center gap-3">

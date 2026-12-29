@@ -551,7 +551,7 @@ export const CatalogAgentCannabisWear: React.FC<CatalogAgentCannabisWearProps> =
           ecoCertification: brandSpec.ecoCertification.slice(0, 155),
           memcoinTicker: '$DCD',
           memcoinBonusAmount: Math.max(80, Math.round(item.pricePln * 0.6)),
-          patronageSharePct: 12,
+          patronageSharePct: 0,
           techPack3dSpec: `Cannabis Wear ${item.cultivarTitle} · ${item.subCategory} · ${collectionColor.name}`.slice(0, 580),
           fulfillmentProvider: sewingProvider,
           includesPhygitalNfc: true,

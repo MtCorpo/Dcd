@@ -253,7 +253,7 @@ export const PhygitalView: React.FC = () => {
       description: `${selectedMaterial.description} Personalizacja: ${cleanEngraving}. Funkcja kodowa: ${customVipCodeFeature}.`,
       materials: `${selectedMaterial.label} (${selectedMaterial.ecoTag})`,
       ecoCertification: selectedMaterial.ecoTag,
-      patronageSharePct: 15,
+      patronageSharePct: 0,
       memcoinTicker: '$DCD',
       memcoinBonusAmount: Math.max(50, Math.round(selectedFinish.pricePln / 10)),
       includesPhygitalNfc: true,
@@ -1010,7 +1010,7 @@ export const PhygitalView: React.FC = () => {
                   )}
                 </div>
 
-                {/* Szufladka 3: Tokenizacja $DCD, VIP Token-Gate i patronat gada */}
+                {/* Szufladka 3: Tokenizacja $DCD i VIP Token-Gate */}
                 <div className="rounded-xl bg-[#0F0D09] border border-[#332C1D] overflow-hidden">
                   <button
                     type="button"
@@ -1022,7 +1022,7 @@ export const PhygitalView: React.FC = () => {
                       <Coins className="w-4 h-4 text-[#DFB85B] shrink-0" />
                       <div className="min-w-0">
                         <p className="text-xs font-semibold text-[#F5EFE0]">
-                          Tokenizacja $DCD, VIP Token-Gate i patronat gada
+                          Tokenizacja $DCD i VIP Token-Gate
                         </p>
                         <p className="text-[11px] text-[#9A8F73] truncate">
                           {displayCard.memcoinAllocation ? `+${displayCard.memcoinAllocation} $DCD` : 'Program Opiekuna'} ·{' '}

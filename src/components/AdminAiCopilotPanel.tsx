@@ -390,7 +390,7 @@ export const AdminAiCopilotPanel: React.FC = () => {
         patronageSharePct:
           typeof proposal.patronageSharePct === 'number'
             ? proposal.patronageSharePct
-            : existing?.patronageSharePct ?? 12,
+            : 0,
         memcoinTicker: existing?.memcoinTicker || '$DCD',
         memcoinBonusAmount: existing?.memcoinBonusAmount ?? 100,
         includesPhygitalNfc:

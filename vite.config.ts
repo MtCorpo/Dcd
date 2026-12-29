@@ -15,7 +15,7 @@ export default defineConfig(() => {
           // pliki tekstowe w repo (GitHub Pages serwuje committed dist/),
           // więc żaden plik nie może być za duży na push.
           manualChunks: (id: string) =>
-            id.includes('dilloCollectionImages2b') ? 'dillo-images-2b' : id.includes('dilloCollectionImages2') ? 'dillo-images-2' : id.includes('dilloCollectionImages1b') ? 'dillo-images-1b' : id.includes('dilloCollectionImages') ? 'dillo-images' : undefined,
+            id.includes('dilloFigurkiImages') ? 'dillo-figurki' : id.includes('dilloCollectionImages2b') ? 'dillo-images-2b' : id.includes('dilloCollectionImages2') ? 'dillo-images-2' : id.includes('dilloCollectionImages1b') ? 'dillo-images-1b' : id.includes('dilloCollectionImages') ? 'dillo-images' : undefined,
         },
       },
     },

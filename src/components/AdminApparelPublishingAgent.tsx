@@ -71,7 +71,7 @@ const STREAM_PRESETS: StreamPreset[] = [
     ecoMaterial: 'Konopie 55% + Bawełna Organiczna 45% (280 g/m²)',
     podCostPln: 74,
     retailPricePln: 219,
-    patronagePct: 12,
+    patronagePct: 0,
     moq: '1 szt. (na zlecenie)',
   },
   {
@@ -83,7 +83,7 @@ const STREAM_PRESETS: StreamPreset[] = [
     ecoMaterial: 'Bawełna Organiczna GOTS 240 g/m² + Farby Wodne',
     podCostPln: 48,
     retailPricePln: 159,
-    patronagePct: 12,
+    patronagePct: 0,
     moq: '1 szt. (na zlecenie)',
   },
   {
@@ -95,7 +95,7 @@ const STREAM_PRESETS: StreamPreset[] = [
     ecoMaterial: 'Konopie + Bawełna Heavyweight 480–520 g/m²',
     podCostPln: 128,
     retailPricePln: 369,
-    patronagePct: 12,
+    patronagePct: 0,
     moq: '1 szt. (na zlecenie)',
   },
   {
@@ -107,7 +107,7 @@ const STREAM_PRESETS: StreamPreset[] = [
     ecoMaterial: 'Ripstop Konopny / Bawełna Twill',
     podCostPln: 39,
     retailPricePln: 129,
-    patronagePct: 12,
+    patronagePct: 0,
     moq: '1 szt. (na zlecenie)',
   },
   {
@@ -119,7 +119,7 @@ const STREAM_PRESETS: StreamPreset[] = [
     ecoMaterial: 'Sztruks Konopny + Wypełnienie z Recyklingu',
     podCostPln: 52,
     retailPricePln: 149,
-    patronagePct: 15,
+    patronagePct: 0,
     moq: '1 szt. (na zlecenie)',
   },
   {
@@ -131,7 +131,7 @@ const STREAM_PRESETS: StreamPreset[] = [
     ecoMaterial: 'Cordura Eco-Recycled + Taśmy Poliamidowe',
     podCostPln: 44,
     retailPricePln: 139,
-    patronagePct: 10,
+    patronagePct: 0,
     moq: '1 szt. (na zlecenie)',
   },
 ];

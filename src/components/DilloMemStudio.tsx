@@ -254,7 +254,7 @@ export const DilloMemStudio: React.FC<DilloMemStudioProps> = ({
   const [draftDescription, setDraftDescription] = useState('');
   const [draftMaterials, setDraftMaterials] = useState('100% ciężka bawełna organiczna 280 gsm · Druki mieszane (haft + sito)');
   const [draftTags, setDraftTags] = useState('dillomem, streetwear, druki_mieszane, limitowana');
-  const [draftPatronage, setDraftPatronage] = useState('15');
+  const [draftPatronage, setDraftPatronage] = useState('0');
   const [draftMemcoin, setDraftMemcoin] = useState('75');
   const [draftNfc, setDraftNfc] = useState(true);
   const [draftGallery, setDraftGallery] = useState<string[]>([]);
@@ -604,7 +604,7 @@ export const DilloMemStudio: React.FC<DilloMemStudioProps> = ({
     try {
       const parsedPrice = Math.max(19, Math.round(Number(draftPrice) || 249));
       const parsedStock = Math.max(0, Math.round(Number(draftStock) || 0));
-      const parsedPatronage = Math.max(0, Math.min(50, Math.round(Number(draftPatronage) || 15)));
+      const parsedPatronage = Math.max(0, Math.min(50, Math.round(Number(draftPatronage) || 0)));
       const parsedMemcoin = Math.max(0, Math.round(Number(draftMemcoin) || 50));
       const variants = draftVariants
         .split(',')

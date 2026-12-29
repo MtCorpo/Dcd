@@ -58,6 +58,7 @@ export const MarketplaceView: React.FC = () => {
   } = useApp();
 
   const [category, setCategory] = useState<'all' | ProductCategory>('all');
+  const [subFilter, setSubFilter] = useState<string>('all');
   const [genderFilter, setGenderFilter] = useState<'all' | GenderAgeGroup>('all');
   const [collectionFilter, setCollectionFilter] = useState<string>('all');
   const [paintColorFilter, setPaintColorFilter] = useState<string>('all');
@@ -231,6 +232,7 @@ export const MarketplaceView: React.FC = () => {
   );
 
   const handleSelectCategory = (nextCat: 'all' | ProductCategory) => {
+    setSubFilter('all');
     if (nextCat === 'akcesoria_palacze' && !ageVerified) {
       setAgeGateOpen(true);
       return;
@@ -262,6 +264,7 @@ export const MarketplaceView: React.FC = () => {
     const q = search.trim().toLowerCase();
     const list = activeProducts.filter((p) => {
       if (category !== 'all' && p.category !== category) return false;
+      if (subFilter !== 'all' && p.subCategory !== subFilter) return false;
       if (category === 'all' && p.category === 'akcesoria_palacze' && !ageVerified) return false;
       if (genderFilter !== 'all' && (p.genderAge || 'unisex') !== genderFilter) return false;
       if (collectionFilter !== 'all' && p.collection !== collectionFilter) return false;
@@ -279,10 +282,18 @@ export const MarketplaceView: React.FC = () => {
 
     if (sortBy === 'price_asc') return [...list].sort((a, b) => a.pricePln - b.pricePln);
     if (sortBy === 'price_desc') return [...list].sort((a, b) => b.pricePln - a.pricePln);
-    return [...list].sort((a, b) => Number(b.featured) - Number(a.featured));
+    // Kolejność kategorii: kurtki, czapki, bluzy, koszulki, spodnie, akcesoria,
+    // potem maskotki, figurki i reszta; w kategorii polecane pierwsze.
+    const order = new Map(ALL_CATEGORIES.map((c, i) => [c, i]));
+    return [...list].sort(
+      (a, b) =>
+        (order.get(a.category) ?? 99) - (order.get(b.category) ?? 99) ||
+        Number(b.featured) - Number(a.featured)
+    );
   }, [
     activeProducts,
     category,
+    subFilter,
     ageVerified,
     genderFilter,
     collectionFilter,
@@ -312,7 +323,7 @@ export const MarketplaceView: React.FC = () => {
           </h1>
           <p className="text-sm text-[#B4AA8C] leading-relaxed">
             {activeProducts.length > 0
-              ? 'Idealny marketplace Dillo Crocodillo: kolekcje limited edition, odzież wyłącznie na zamówienie bez nadprodukcji i magazynów. Koszulki 170–500 zł, bluzy 260–500 zł, czapki 199–300 zł, bomberki 450–700 zł, pluszaki 30 cm 200–250 zł / 40 cm 300–350 zł / 200 cm 1200–1500 zł. Koszyk demo, płatności nieaktywne.'
+              ? 'Marketplace Dillo Crocodillo: kolekcje limited edition, odzież wyłącznie na zamówienie bez nadprodukcji i magazynów. Koszulki nadruk/sitodruk 200–300 zł, koszulki haftowane 300–400 zł (wybrane modele od 280 zł, bawełna organiczna), bluzy 260–500 zł, czapki i czapki zimowe 190–250 zł, kurtki 450–700 zł, pluszaki 30 cm 200–250 zł / 40 cm 300–350 zł / 200 cm 1200–1500 zł, figurki i trofea odmian 3D 240–280 zł. Koszyk demo, płatności nieaktywne (docelowo Stripe).'
               : `Kategorie katalogowe Marketplace DCD. Artykuły zostały wyczyszczone — dostępnych jest ${ALL_CATEGORIES.length} osobnych kategorii gotowych pod nowe dropy i wdrożenia.`}
           </p>
         </div>
@@ -347,6 +358,7 @@ export const MarketplaceView: React.FC = () => {
           <p className="font-semibold text-[#F5EFE0]">{DCD_BRAND_STANDARD.mainLogo}</p>
           <p>{DCD_BRAND_STANDARD.labelStandard}. {DCD_BRAND_STANDARD.rule}</p>
           <p className="pt-2 font-mono text-[11px] uppercase tracking-wider text-[#DFB85B]">Podgląd brandu · logo / metki / zawieszki</p>
+          <SafeImage src={DCD_BRAND_STANDARD.labelBoardImage} alt="Plansza metek DilloCrocodillo: napis z białą koroną, głowa krokodyla z koroną, napis ze złotą koroną, srebrna głowa ze złotą koroną" className="w-full h-auto object-contain bg-[#0B0A07] rounded border border-[#332C1D]" />
           <div className="flex flex-wrap gap-2 pt-1">{DCD_BRAND_STANDARD.labelImages.map((src,i)=>(<SafeImage key={i} src={src} alt={`Metka standard DCD ${i+1}`} className="h-16 w-36 object-contain bg-[#0B0A07] p-1.5 rounded border border-[#332C1D]" />))}{DCD_BRAND_STANDARD.hangtagImages.map((src,i)=>(<SafeImage key={`z${i}`} src={src} alt={`Zawieszka brandu DCD ${i+1}`} className="h-16 w-24 object-contain bg-[#0B0A07] p-1.5 rounded border border-[#332C1D]" />))}</div>
         </div>
       </div>
@@ -589,6 +601,52 @@ export const MarketplaceView: React.FC = () => {
           })}
         </div>
 
+        {/* Podkategorie: czapki zimowe osobno, wykonanie koszulek, figurki */}
+        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Podkategorie produktów">
+          {(
+            [
+              { sub: 'czapki zimowe', cat: 'czapki' as ProductCategory, label: 'Czapki zimowe' },
+              { sub: 'czapki snapback / trucker', cat: 'czapki' as ProductCategory, label: 'Czapki snapback / trucker' },
+              { sub: 'koszulki nadruk / sitodruk', cat: 'koszulki' as ProductCategory, label: 'Koszulki nadruk / sitodruk' },
+              { sub: 'koszulki haftowane', cat: 'koszulki' as ProductCategory, label: 'Koszulki haftowane' },
+              { sub: 'figurki i trofea odmian 3D', cat: 'figurki_3d' as ProductCategory, label: 'Figurki i trofea odmian 3D' },
+            ] as const
+          ).map((item) => {
+            const count = activeProducts.filter((p) => p.subCategory === item.sub).length;
+            const active = subFilter === item.sub;
+            return (
+              <button
+                key={item.sub}
+                type="button"
+                onClick={() => {
+                  if (active) {
+                    setSubFilter('all');
+                  } else {
+                    setSubFilter(item.sub);
+                    setCategory(item.cat);
+                  }
+                }}
+                className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  active
+                    ? 'bg-[#DFB85B] text-[#0B0A07] border-[#DFB85B]'
+                    : 'bg-[#15120C] text-[#B4AA8C] border-[#332C1D] hover:text-[#F5EFE0]'
+                }`}
+              >
+                {item.label} ({count})
+              </button>
+            );
+          })}
+          {subFilter !== 'all' && (
+            <button
+              type="button"
+              onClick={() => setSubFilter('all')}
+              className="px-3 py-1.5 text-xs font-medium rounded-lg border border-[#4D422B] text-[#E4CA86] hover:text-[#F5EFE0] cursor-pointer"
+            >
+              Wyczyść podkategorię
+            </button>
+          )}
+        </div>
+
         {/* Gender/Age Variants + Collection + Search */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Wariant płci i wieku">
@@ -799,24 +857,6 @@ export const MarketplaceView: React.FC = () => {
                     cropQuadrant={product.imageCrop || 'none'}
                     className="w-full h-full object-cover"
                   />
-                  <img src={DCD_BRAND_STANDARD.labelImages[1]} alt="Znak markowy DilloCrocodillo" className="absolute bottom-2.5 left-2.5 h-11 w-[76px] object-contain bg-[#0B0A07]/90 p-1 rounded border border-[#DFB85B]/60 pointer-events-none" />
-                  <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 pointer-events-none">
-                    <span className="px-2 py-0.5 rounded bg-black/75 border border-[#4D422B] font-mono text-[10px] text-[#E4CA86] uppercase">
-                      // {product.genderAge || 'unisex'}
-                    </span>
-                    <div className="flex items-center gap-1">
-                      {product.includesPhygitalNfc && (
-                        <span className="px-2 py-0.5 rounded bg-[#0B0A07]/85 border border-[#DFB85B]/60 font-mono text-[10px] text-[#DFB85B]">
-                          // NFC · DPP
-                        </span>
-                      )}
-                      {product.memcoinBonusAmount && (
-                        <span className="px-2 py-0.5 rounded bg-[#0B0A07]/85 border border-[#D4AF37]/60 font-mono text-[10px] text-[#D4AF37]">
-                          +{product.memcoinBonusAmount} $DCD
-                        </span>
-                      )}
-                    </div>
-                  </div>
                 </button>
 
                 <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
@@ -873,9 +913,9 @@ export const MarketplaceView: React.FC = () => {
                         <div className="font-mono text-base font-semibold text-[#F5EFE0] tabular-nums">
                           {product.pricePln > 0 ? `${displayPrice} PLN` : 'Cena do decyzji Mikro · demo'}
                         </div>
-                        <div className="text-[10px] font-mono text-[#9A8F73]">
-                          {product.patronageSharePct ?? 12}% na ochronę gadów
-                        </div>
+                        {product.subCategory && (
+                          <div className="text-[10px] font-mono text-[#9A8F73]">{product.subCategory}</div>
+                        )}
                       </div>
                       <div className="flex items-center gap-2">
                         <button
@@ -1092,8 +1132,7 @@ export const MarketplaceView: React.FC = () => {
                     <div className="flex items-center gap-2 text-[#D4AF37]">
                       <Coins className="w-3.5 h-3.5 shrink-0" />
                       <span>
-                        Token powitalny: +{selectedProduct.memcoinBonusAmount} $DCD (
-                        {selectedProduct.patronageSharePct ?? 12}% na rzecz gada)
+                        Token powitalny: +{selectedProduct.memcoinBonusAmount} $DCD
                       </span>
                     </div>
                   )}
@@ -1103,6 +1142,10 @@ export const MarketplaceView: React.FC = () => {
                       <span>API Dostawcy: {FULFILLMENT_LABELS[selectedProduct.fulfillmentProvider]}</span>
                     </div>
                   )}
+                  <div className="rounded-lg bg-[#15120C] border border-[#332C1D] p-3 text-[#D6CAA8]">
+                    Specyfikacja zamówienia do szwalni: metki i logo brandu DilloCrocodillo są częścią
+                    zamówienia; standardowy tag NFC, sztuka idzie prosto do klienta.
+                  </div>
                   {selectedProduct.includesPhygitalNfc && (
                     <div className="rounded-lg bg-[#19160E] border border-[#4D422B] p-3 flex flex-wrap items-center justify-between gap-2 text-[#DFB85B]">
                       <div className="flex items-center gap-2 min-w-0">
@@ -1118,34 +1161,19 @@ export const MarketplaceView: React.FC = () => {
                       </button>
                     </div>
                   )}
-                  {selectedProduct.linkedReptileCode && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const code = selectedProduct.linkedReptileCode!;
-                        setSelectedProduct(null);
-                        jumpToReptileOnMap(code);
-                      }}
-                      className="inline-flex items-center gap-1.5 text-sky-300 hover:underline underline-offset-4 cursor-pointer"
-                    >
-                      <MapPin className="w-3.5 h-3.5" />
-                      Zobacz patronowanego osobnika ({selectedProduct.linkedReptileCode}) na mapie live
-                    </button>
-                  )}
                 </div>
               </div>
 
               <button
                 type="button"
-                disabled={selectedProduct.stock <= 0}
                 onClick={() => {
                   addToCart(selectedProduct, selectedVariant || selectedProduct.variants[0] || 'Standard', 1);
                   setSelectedProduct(null);
                   setCartOpen(true);
                 }}
-                className="w-full py-3 px-5 text-sm font-semibold rounded-lg bg-[#DFB85B] text-[#0B0A07] hover:bg-[#ECC972] disabled:opacity-40 transition-colors cursor-pointer"
+                className="w-full py-3 px-5 text-sm font-semibold rounded-lg bg-[#DFB85B] text-[#0B0A07] hover:bg-[#ECC972] transition-colors cursor-pointer"
               >
-                {selectedProduct.stock <= 0 ? 'Produkt wyprzedany' : 'Dodaj do koszyka'}
+                Dodaj do koszyka · demo
               </button>
             </div>
           </div>

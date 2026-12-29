@@ -145,7 +145,7 @@ export const AdminConservationModule: React.FC = () => {
               // DILLOCROCODILLO CONSERVATION OS · AGENT ZOO · OPIEKUNOWIE CYFROWI · DAO
             </p>
             <h2 className="font-stencil text-2xl text-[#F5EFE0] uppercase tracking-[0.03em]">
-              Centrum Ochrony Gadów, Opiekunów Cyfrowych i Audytu
+              Centrum Gadów i Audytu (Opiekun Cyfrowy — niedostępny)
             </h2>
           </div>
 

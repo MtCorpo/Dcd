@@ -449,7 +449,7 @@ export const INITIAL_ZOO_PARTNER_ENTRIES: ZooPartnerEntry[] = [
     cameraUrl: 'https://orientarium.lodz.pl/kamery',
     cameraLabel: 'CAM-LDZ-01 · Orientarium Strefa Azji',
     assignedSpecies: ['Gavialis gangeticus', 'Crocodylus siamensis', 'Tomistoma schlegelii'],
-    partnerNote: 'Kraken z Orientarium (Gavialis gangeticus) objęty 15% wsparciem z dropów limitowanych.',
+    partnerNote: 'Kraken z Orientarium (Gavialis gangeticus) — karta edukacyjna DCD.',
     requestStatus: 'zatwierdzony',
     updatedBy: 'admin',
   },

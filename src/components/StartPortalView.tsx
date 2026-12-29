@@ -24,7 +24,7 @@ export const StartPortalView: React.FC<StartPortalViewProps> = ({
   onEnterAsGuest,
   onEnterAfterLogin,
 }) => {
-  const { user, signInWithGoogle, pushToast } = useApp();
+  const { user, signInWithGoogle, signInWithFacebook, signInWithApple, pushToast } = useApp();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -285,14 +285,14 @@ export const StartPortalView: React.FC<StartPortalViewProps> = ({
           className="absolute rounded-lg bg-transparent hover:bg-white/[0.07] active:bg-black/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DFB85B]/80 cursor-pointer transition-colors"
         />
 
-        {/* 6a. Facebook */}
-        <a
-          href={CREATOR_FACEBOOK_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Facebook"
+        {/* 6a. Facebook — logowanie Firebase (wymaga włączenia dostawcy w konsoli) */}
+        <button
+          type="button"
+          disabled={busy}
+          aria-label="Zaloguj przez Facebook"
+          onClick={() => void signInWithFacebook().then((ok) => ok && onEnterAfterLogin())}
           style={{ left: '18.4%', top: '84.8%', width: '15.0%', height: '5.0%' }}
-          className="absolute rounded-lg bg-transparent hover:bg-white/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DFB85B]/80 transition-colors"
+          className="absolute rounded-lg bg-transparent hover:bg-white/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DFB85B]/80 transition-colors cursor-pointer"
         />
 
         {/* 6b. Google (G) */}
@@ -335,6 +335,22 @@ export const StartPortalView: React.FC<StartPortalViewProps> = ({
           className="absolute rounded bg-transparent hover:bg-white/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DFB85B]/80 disabled:cursor-wait cursor-pointer"
         />
       </form>
+
+      {/* Apple + status dostawców Firebase */}
+      <div className="fixed bottom-3 inset-x-0 z-20 flex flex-col items-center gap-1.5 px-4">
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => void signInWithApple().then((ok) => ok && onEnterAfterLogin())}
+          className="px-4 py-2 text-xs font-semibold rounded-lg bg-black/80 border border-[#4D422B] text-[#F5EFE0] hover:border-[#DFB85B] cursor-pointer"
+        >
+          Zaloguj przez Apple
+        </button>
+        <p className="text-[10px] text-[#B4AA8C] bg-black/60 rounded px-2 py-1 text-center">
+          Logowanie: gość, e-mail, Google. Facebook i Apple są podpięte w kodzie i wymagają
+          włączenia dostawców w konsoli Firebase przez administratora.
+        </p>
+      </div>
     </div>
   );
 };

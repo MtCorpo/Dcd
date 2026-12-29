@@ -145,7 +145,7 @@ export const SupportAndLegalBar: React.FC = () => {
         </p>
         <p>
           <strong>§2. Kanał BLIK na telefon, przelewy bankowe i przeznaczenie datku dla Twórcy:</strong>{' '}
-          Dobrowolny datek realizowany przez Szybki BLIK na telefon (<strong className="font-mono">{BLIK_PHONE}</strong>),
+          Dobrowolny datek realizowany przez Szybki BLIK na telefon (poza Stripe — do decyzji Mikro, czy zostaje) (<strong className="font-mono">{BLIK_PHONE}</strong>),
           przelewem krajowym PLN (<span className="font-mono">{PL_BANK.accountRaw}</span>) lub przelewem
           zagranicznym IBAN (<span className="font-mono">{INTL_BANK.ibanFormatted}</span>) bezpośrednio w
           aplikacji bankowej darczyńcy trafia bezpośrednio na rzecz Twórcy (

@@ -954,14 +954,12 @@ export const LiveMapView: React.FC = () => {
                   <div className="flex flex-wrap items-center gap-2 pt-1">
                     <button
                       type="button"
-                      onClick={() => {
-                        setAdoptSharePct(selectedItem.reptile.guardianProfitSharePct ?? 12);
-                        setAdoptModalOpen(true);
-                      }}
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-[#DFB85B] text-[#0B0A07] font-semibold hover:bg-[#ECC972] cursor-pointer"
+                      disabled
+                      title="Funkcja cyfrowego opiekuna jest obecnie niedostępna"
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-[#1E1A11] border border-[#4D422B] text-[#9A8F73] font-semibold cursor-not-allowed"
                     >
                       <HeartHandshake className="w-3.5 h-3.5" />
-                      Zostań Opiekunem Cyfrowym
+                      Opiekun Cyfrowy — niedostępny
                     </button>
                     {selectedItem.reptile.streamUrl && (
                       <a

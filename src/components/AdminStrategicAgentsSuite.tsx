@@ -341,7 +341,7 @@ export const AdminStrategicAgentsSuite: React.FC = () => {
   );
   const [batchLanguage, setBatchLanguage] = useState<OutreachLanguage>('pl_en');
   const [batchTermsNote, setBatchTermsNote] = useState(
-    'Zaproszenie globalne DCD: bezpłatny wniosek o klucz API READ-ONLY + zgoda edukacyjno-wizerunkowa + 10–15% wsparcia na ochronę Crocodilia.'
+    'Zaproszenie globalne DCD: bezpłatny wniosek o klucz API READ-ONLY + zgoda edukacyjno-wizerunkowa.'
   );
   const [batchRunning, setBatchRunning] = useState(false);
   const [batchResult, setBatchResult] = useState<{
@@ -549,7 +549,7 @@ export const AdminStrategicAgentsSuite: React.FC = () => {
       `[DCD · DilloCrocodillo] Global Partnership, Telemetry API Key & Media Consent (${batchResult.batchId})`
     );
     const body = encodeURIComponent(
-      `Szanowni Państwo / Dear Partners,\n\nW imieniu DCD · DilloCrocodillo (MTC Grupa) przesyłamy zaproszenie do programu partnerskiego ochrony rzędu Crocodilia, uzyskania zgody wizerunkowej oraz integracji API (READ-ONLY).\n\nKontakt: Daniel Leśniak | tel. +48 667 040 109 | rec.global2@gmail.com`
+      `Szanowni Państwo / Dear Partners,\n\nW imieniu DCD · DilloCrocodillo (MTC Grupa) przesyłamy zaproszenie do programu partnerskiego edukacji o rzędzie Crocodilia, uzyskania zgody wizerunkowej oraz integracji API (READ-ONLY).\n\nKontakt: Daniel Leśniak | tel. +48 667 040 109 | rec.global2@gmail.com`
     );
     window.location.href = `mailto:?bcc=${encodeURIComponent(bcc)}&subject=${subject}&body=${body}`;
   };
@@ -786,7 +786,7 @@ export const AdminStrategicAgentsSuite: React.FC = () => {
     ]);
 
     const subject = `[DCD-${todayStr}] Zaproszenie partnerskie & Wniosek o klucz API — ${inst.institutionName}`;
-    const body = `Adresat: ${inst.institutionName} (${inst.country})\nKanał: ${inst.contactChannel}\nEndpoint: ${inst.suggestedEndpoint}\n\nW imieniu DCD · DilloCrocodillo zapraszamy do programu partnerskiego ochrony gatunków (${inst.targetSpecies}), integracji API READ-ONLY oraz objęcia osobników wsparciem patronackim 10–15%.\n\nDaniel Leśniak · tel. +48 667 040 109`;
+    const body = `Adresat: ${inst.institutionName} (${inst.country})\nKanał: ${inst.contactChannel}\nEndpoint: ${inst.suggestedEndpoint}\n\nW imieniu DCD · DilloCrocodillo zapraszamy do programu partnerskiego edukacji o gatunkach (${inst.targetSpecies}), integracji API READ-ONLY oraz współpracy edukacyjnej.\n\nDaniel Leśniak · tel. +48 667 040 109`;
 
     await saveOutreachRecord(
       {

@@ -55,6 +55,7 @@ import {
   rollRandomCrocMemeAvatar,
 } from '../lib/communityIdentity';
 import { CREATOR_FACEBOOK_URL, sanitizeExternalUrl } from '../lib/socialLinks';
+import { VIRTUAL_GUARDIAN_ENABLED, VIRTUAL_GUARDIAN_UNAVAILABLE_NOTE } from '../lib/featureFlags';
 import {
   getBrowserPushPermission,
   requestBrowserPushPermission,
@@ -565,7 +566,24 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const raw = localStorage.getItem(CART_STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as CartItem[];
-        if (Array.isArray(parsed)) return parsed;
+        if (Array.isArray(parsed)) {
+          // Koszyk zawsze w cenach katalogu (seed): stare zapisy z inną ceną
+          // są przeliczane, pozycje spoza katalogu znikają.
+          return parsed.flatMap((item) => {
+            const prod = INITIAL_PRODUCTS.find((p) => p.id === item.productId);
+            if (!prod || !prod.isActive) return [];
+            return [
+              {
+                ...item,
+                name: prod.name,
+                sku: prod.sku,
+                pricePln: resolveProductVariantPrice(prod, item.variant),
+                imageUrl: prod.imageUrl,
+                patronageSharePct: 0,
+              },
+            ];
+          });
+        }
       }
     } catch {
       // Ignore corrupt storage
@@ -697,9 +715,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           ...(d.data() as Omit<Product, 'id'>),
           id: d.id,
         }));
+        // Jedno źródło prawdy dla katalogu kolekcji: seed wygrywa dla znanych id
+        // (cena, grafika, opis, aktywność). Firestore dokłada tylko nowe produkty,
+        // inaczej stara baza nadpisywała ceny i grafiki (np. 200 zł w karuzeli
+        // i 450 zł w szczegółach tego samego modelu).
         const byId = new Map(INITIAL_PRODUCTS.map((p) => [p.id, p]));
         for (const p of remote) {
-          if (p && p.name && p.category) byId.set(p.id, { ...byId.get(p.id), ...p } as Product);
+          if (p && p.name && p.category && !byId.has(p.id)) {
+            byId.set(p.id, { ...p, patronageSharePct: 0 } as Product);
+          }
         }
         setProducts(Array.from(byId.values()));
         setDbSeeded(true);
@@ -1232,7 +1256,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           }
           setProducts([]);
         } else if (!allProductsSnap.empty) {
-          setProducts(allProductsSnap.docs.map((d) => ({ ...(d.data() as Omit<Product, 'id'>), id: d.id })));
+          const byId = new Map(INITIAL_PRODUCTS.map((p) => [p.id, p]));
+          for (const d of allProductsSnap.docs) {
+            if (!byId.has(d.id)) byId.set(d.id, { ...(d.data() as Omit<Product, 'id'>), id: d.id, patronageSharePct: 0 });
+          }
+          setProducts(Array.from(byId.values()));
         } else {
           setProducts([]);
         }
@@ -1901,16 +1929,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   // Cart helpers with dynamic 30/40/200cm pricing
   const addToCart = useCallback(
     (product: Product, variant: string, qty = 1) => {
-      if (product.stock <= 0) {
+      const madeToOrder =
+        product.dropName.includes('Limited Edition') || product.description.includes('na zamówienie');
+      if (product.stock <= 0 && !madeToOrder) {
         pushToast('Brak w magazynie', `${product.name} jest obecnie wyprzedany.`, 'warning');
         return;
       }
+      const maxQty = madeToOrder ? 10 : product.stock;
       const resolvedPrice = resolveProductVariantPrice(product, variant);
       setCart((prev) => {
         const idx = prev.findIndex((i) => i.productId === product.id && i.variant === variant);
         if (idx >= 0) {
           const updated = [...prev];
-          const nextQty = Math.min(10, Math.min(product.stock, updated[idx].quantity + qty));
+          const nextQty = Math.min(10, Math.min(maxQty, updated[idx].quantity + qty));
           updated[idx] = { ...updated[idx], pricePln: resolvedPrice, quantity: nextQty };
           return updated;
         }
@@ -1922,12 +1953,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             name: product.name,
             variant,
             pricePln: resolvedPrice,
-            quantity: Math.min(qty, product.stock),
+            quantity: Math.min(qty, maxQty),
             imageUrl: product.imageUrl,
             imageCrop: product.imageCrop,
             includesPhygitalNfc: product.includesPhygitalNfc,
             linkedReptileCode: product.linkedReptileCode,
-            patronageSharePct: product.patronageSharePct ?? 12,
+            patronageSharePct: 0,
           },
         ];
       });
@@ -1956,18 +1987,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const cartCount = useMemo(() => cart.reduce((acc, item) => acc + item.quantity, 0), [cart]);
   const cartSubtotal = useMemo(() => cart.reduce((acc, item) => acc + item.pricePln * item.quantity, 0), [cart]);
-  const cartPatronagePln = useMemo(
-    () =>
-      Math.round(
-        cart.reduce(
-          (acc, item) => acc + item.pricePln * item.quantity * ((item.patronageSharePct ?? 12) / 100),
-          0
-        )
-      ),
-    [cart]
-  );
+  // Brak programu przekazywania środków na gady — zawsze 0.
+  const cartPatronagePln = 0;
 
-  // Place order with backend payment session + Firestore write + optional NFC tag issuance + reptile patronage increment + $DCD bonus
+  // Place order with backend payment session + Firestore write + optional NFC tag issuance + $DCD bonus
   const placeOrder = useCallback(
     async (input: CheckoutInput): Promise<Order> => {
       if (!user?.uid) {
@@ -1979,7 +2002,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
       const shippingCost = cartSubtotal >= 400 ? 0 : 19;
       const totalPln = cartSubtotal + shippingCost;
-      const patronageAmountPln = cartPatronagePln;
+      const patronageAmountPln = 0;
       const orderNumber = `DC-2026-${Math.floor(1000 + Math.random() * 9000)}`;
       const orderId = makeDocId('ord');
 
@@ -2014,9 +2037,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         }
       }
 
-      const itemsSummary = cart
-        .slice(0, 20)
-        .map((i) => `${i.name} · ${i.variant} ×${i.quantity} (${i.pricePln * i.quantity} PLN)`.slice(0, 240));
+      const itemsSummary = [
+        ...cart
+          .slice(0, 20)
+          .map((i) => `${i.name} · ${i.variant} ×${i.quantity} (${i.pricePln * i.quantity} PLN)`.slice(0, 240)),
+        'Specyfikacja zamówienia do szwalni: metki i logo brandu DilloCrocodillo są częścią zamówienia; standardowy tag NFC, sztuka idzie prosto do klienta.',
+      ];
 
       const status: OrderStatus = payData.mode === 'test_gateway' ? 'paid' : 'pending';
       const orderPayload = {
@@ -2039,7 +2065,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         updatedAt: serverTimestamp(),
       };
 
-      // Calculate per-reptile patronage contributions
+      // Bonus $DCD (bez przekazywania środków na gady)
       const reptileShares: Record<string, number> = {};
       let memcoinBonusEarned = 0;
       for (const item of cart) {
@@ -2047,14 +2073,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         if (prod?.memcoinBonusAmount) {
           memcoinBonusEarned += prod.memcoinBonusAmount * item.quantity;
         }
-        const repCode = item.linkedReptileCode || prod?.linkedReptileCode;
-        if (repCode) {
-          const share = Math.max(
-            1,
-            Math.round(item.pricePln * item.quantity * ((item.patronageSharePct ?? 12) / 100))
-          );
-          reptileShares[repCode] = (reptileShares[repCode] || 0) + share;
-        }
+        void item.linkedReptileCode; // brak przekazywania środków na gady
       }
 
       try {
@@ -2088,8 +2107,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           title: `Zamówienie ${orderNumber} przyjęte`,
           body:
             issuedNfcCodes.length > 0
-              ? `Płatność (${payData.paymentRef}) potwierdzona. Patronat dla gadów: ${patronageAmountPln} PLN. Kod NFC: ${issuedNfcCodes.join(', ')}.`
-              : `Kwota ${totalPln} PLN (${ORDER_STATUS_LABELS[status]}). ${patronageAmountPln} PLN zasiliło ochronę Crocodilia.`,
+              ? `Płatność (${payData.paymentRef}) potwierdzona. Kod NFC: ${issuedNfcCodes.join(', ')}.`
+              : `Kwota ${totalPln} PLN (${ORDER_STATUS_LABELS[status]}).`,
           orderNumber,
           type: 'payment',
           read: false,
@@ -3143,6 +3162,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const adoptDigitalGuardian = useCallback(
     async (input: { reptile: Reptile; donationPln: number; dropSupportPct: number }): Promise<GuardianPassport> => {
+      if (!VIRTUAL_GUARDIAN_ENABLED) {
+        throw new Error(VIRTUAL_GUARDIAN_UNAVAILABLE_NOTE);
+      }
       if (!user?.uid) {
         throw new Error('Zaloguj się przez Google, aby zostać Opiekunem Cyfrowym i odebrać prywatną kartę.');
       }
@@ -3200,7 +3222,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         await setDoc(doc(db, 'notifications', makeDocId('ntf')), {
           userId: user.uid,
           title: `Aktywowano Kartę Opiekuna · ${input.reptile.name}`,
-          body: `Twoja prywatna karta cyfrowo-fizyczna ${passportCode} została przypisana (${cleanDonation} PLN + ${cleanPct}% z dropów).`,
+          body: `Twoja prywatna karta cyfrowo-fizyczna ${passportCode} została przypisana.`,
           orderNumber: passportCode,
           type: 'guardian_care',
           read: false,

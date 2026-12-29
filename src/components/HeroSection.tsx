@@ -11,7 +11,7 @@ import {
   ShieldCheck,
   ShoppingBag,
 } from 'lucide-react';
-import { useApp } from '../context/AppContext';
+import { resolveProductVariantPrice, useApp } from '../context/AppContext';
 import { ASSETS, PHYGITAL_MATERIAL_OPTIONS } from '../data/seedData';
 import { ACTIVE_MARKETPLACE_CATEGORIES, CATEGORY_LABELS } from '../types';
 import { HomeLiveMapsSection } from './HomeLiveMapsSection';
@@ -31,7 +31,14 @@ export const HeroSection: React.FC = () => {
     dpp: false,
   });
 
-  const activeProducts = products.filter((p) => p.isActive);
+  const categoryOrder = new Map(ACTIVE_MARKETPLACE_CATEGORIES.map((c, i) => [c, i]));
+  const activeProducts = products
+    .filter((p) => p.isActive)
+    .sort(
+      (a, b) =>
+        (categoryOrder.get(a.category) ?? 99) - (categoryOrder.get(b.category) ?? 99) ||
+        Number(b.featured) - Number(a.featured)
+    );
   const marketplaceCardProducts = useMemo(
     () => activeProducts.filter((p) => p.category === 'phygital' || p.includesPhygitalNfc),
     [activeProducts]
@@ -198,7 +205,7 @@ export const HeroSection: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setView('marketplace')}
-                    className="block w-full aspect-[4/3] bg-[#0F0D09] overflow-hidden text-left cursor-pointer"
+                    className="block w-full aspect-[6/5] bg-[#0F0D09] overflow-hidden text-left cursor-pointer"
                   >
                     <SafeImage
                       src={product.imageUrl}
@@ -225,7 +232,7 @@ export const HeroSection: React.FC = () => {
 
                     <div className="pt-3 border-t border-[#332C1D] flex items-center justify-between gap-3">
                       <span className="font-mono text-base font-semibold text-[#F5EFE0] tabular-nums">
-                        {product.pricePln} PLN
+                        {resolveProductVariantPrice(product, product.variants[0] || 'Standard')} PLN
                       </span>
                       <button
                         type="button"
@@ -309,7 +316,7 @@ export const HeroSection: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setView('marketplace')}
-                        className="block w-full aspect-[16/10] bg-[#0B0A07] overflow-hidden cursor-pointer"
+                        className="block w-full aspect-[6/5] bg-[#0B0A07] overflow-hidden cursor-pointer"
                       >
                         <SafeImage
                           src={item.imageUrl}
@@ -322,7 +329,7 @@ export const HeroSection: React.FC = () => {
                         <p className="text-xs font-semibold text-[#F5EFE0] truncate">{item.name}</p>
                         <div className="flex items-center justify-between gap-2">
                           <span className="font-mono text-xs text-[#DFB85B] tabular-nums">
-                            {item.pricePln} PLN
+                            {resolveProductVariantPrice(item, item.variants[0] || 'Standard')} PLN
                           </span>
                           <button
                             type="button"
@@ -345,7 +352,7 @@ export const HeroSection: React.FC = () => {
                       onClick={() => setView('marketplace')}
                       className="snap-start shrink-0 w-[230px] sm:w-[250px] text-left rounded-xl bg-[#15120C] border border-[#332C1D] hover:border-[#DFB85B] transition-colors overflow-hidden flex flex-col justify-between cursor-pointer"
                     >
-                      <div className="w-full aspect-[16/10] bg-[#0B0A07] overflow-hidden">
+                      <div className="w-full aspect-[6/5] bg-[#0B0A07] overflow-hidden">
                         <SafeImage
                           src={ASSETS.phygitalCard}
                           alt={opt.label}
@@ -427,7 +434,7 @@ export const HeroSection: React.FC = () => {
                 >
                   <span className="inline-flex items-center gap-2">
                     <Shield className="w-4 h-4 text-amber-400 shrink-0" />
-                    <span>Odpowiedzialna telemetria &amp; patronat gada</span>
+                    <span>Odpowiedzialna telemetria i lokalizacja</span>
                   </span>
                   {openCardDrawers.telemetry ? (
                     <ChevronUp className="w-4 h-4 text-[#DFB85B] shrink-0" />
@@ -437,7 +444,7 @@ export const HeroSection: React.FC = () => {
                 </button>
                 {openCardDrawers.telemetry && (
                   <div className="px-4 pb-3.5 pt-1 text-xs text-[#B4AA8C] leading-relaxed border-t border-[#332C1D]/60">
-                    Aktywna karta łączy się z patronowanym osobnikiem na mapie live i odblokowuje podgląd ZOO. Dzikie gady in-situ chroni opóźnienie publikacji i blur ±25 km.
+                    Karta NFC łączy produkt z cyfrowym paszportem DPP. Dzikie gady in-situ chroni opóźnienie publikacji i blur ±25 km. Funkcja cyfrowego opiekuna jest obecnie niedostępna.
                   </div>
                 )}
               </div>

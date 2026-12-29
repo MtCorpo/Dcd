@@ -103,7 +103,7 @@ export const DigitalZooModal: React.FC<DigitalZooModalProps> = ({ zoo, linkedRep
         id: 'zone-arrival',
         title: '1. Strefa Wejściowa i Edukacja CITES',
         duration: '15 min',
-        summary: `Wirtualne wprowadzenie do ${zoo.name} w mieście ${zoo.city} (${zoo.country}). Poznaj historię ochrony gadów oraz status CITES wszystkich gatunków utrzymywanych w ogrodzie.`,
+        summary: `Wirtualne wprowadzenie do ${zoo.name} w mieście ${zoo.city} (${zoo.country}). Poznaj historię ogrodu oraz status CITES wszystkich gatunków utrzymywanych w ogrodzie.`,
         highlights: ['Plan pawilonów', 'Kodeks cichej obserwacji', 'Mapa siedlisk globalnych'],
       },
       {
@@ -128,10 +128,10 @@ export const DigitalZooModal: React.FC<DigitalZooModalProps> = ({ zoo, linkedRep
       },
       {
         id: 'zone-research',
-        title: '4. Centrum Ochrony, Zaplecze i Partnerstwo DCD',
+        title: '4. Zaplecze i Partnerstwo DCD',
         duration: '20 min',
-        summary: `Dowiedz się, jak ${zoo.name} współpracuje z międzynarodowymi rejestrami hodowlanymi oraz jak 10–15% z dropów DilloCrocodillo wspiera opiekę nad gatunkami.`,
-        highlights: ['Program Opiekuna Cyfrowego', 'Wsparcie in-situ', 'Oficjalny portal ogrodu'],
+        summary: `Dowiedz się, jak ${zoo.name} współpracuje z międzynarodowymi rejestrami hodowlanymi.`,
+        highlights: ['Opiekun Cyfrowy — niedostępny', 'Edukacja in-situ', 'Oficjalny portal ogrodu'],
       },
     ],
     [zoo, linkedReptiles]

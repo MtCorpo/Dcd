@@ -43,7 +43,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({ variant = 'emblem', classN
 
   return (
     <span
-      className={`brand-logo-frame relative inline-block overflow-hidden shrink-0 h-11 w-[118px] rounded-lg border border-[#DFB85B]/45 bg-[#0B0A07] shadow-[0_2px_12px_rgba(223,184,91,0.18)] select-none ${className}`}
+      className={`brand-logo-frame relative inline-block overflow-hidden shrink-0 h-11 w-[132px] rounded-lg border border-[#DFB85B]/45 bg-[#0B0A07] shadow-[0_2px_12px_rgba(223,184,91,0.18)] select-none ${className}`}
     >
       <img
         src={ASSETS.brandLogo}

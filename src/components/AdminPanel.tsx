@@ -249,7 +249,7 @@ export const AdminPanel: React.FC = () => {
       imageUrl: ASSETS.hoodie,
       description: '',
       materials: '100% bawełna organiczna / konopie EU',
-      patronageSharePct: 12,
+      patronageSharePct: 0,
       memcoinTicker: '$DCD',
       memcoinBonusAmount: 100,
       includesPhygitalNfc: false,

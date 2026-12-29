@@ -1557,7 +1557,7 @@ export const FashionAiGraphicStudio: React.FC<FashionAiGraphicStudioProps> = ({
       ecoCertification: brandSpec.ecoCertification.slice(0, 155),
       memcoinTicker: '$DCD',
       memcoinBonusAmount: Math.max(40, Math.round(basePrice * 0.5)),
-      patronageSharePct: 12,
+      patronageSharePct: 0,
       techPack3dSpec:
         cat === 'figurki_3d' && figurine3dConcept
           ? figurine3dConcept.slice(0, 580)
@@ -3141,7 +3141,7 @@ export const FashionAiGraphicStudio: React.FC<FashionAiGraphicStudioProps> = ({
                       {projectPricePln} PLN
                     </span>
                     <span className="font-mono text-[11px] text-[#DFB85B] tabular-nums">
-                      +{Math.max(40, Math.round((projectPricePln || 150) * 0.5))} $DCD · 12% gad
+                      +{Math.max(40, Math.round((projectPricePln || 150) * 0.5))} $DCD
                     </span>
                   </div>
                 </div>

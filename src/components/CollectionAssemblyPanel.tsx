@@ -404,7 +404,7 @@ export const CollectionAssemblyPanel: React.FC<CollectionAssemblyPanelProps> = (
             blockchainCertHash: assembly.masterAssemblyHash.slice(0, 135),
             memcoinTicker: '$DCD',
             memcoinBonusAmount: 180,
-            patronageSharePct: 12,
+            patronageSharePct: 0,
             techPack3dSpec: `${spec.placementSpec} | ${spec.qcTolerance}`.slice(0, 580),
             fulfillmentProvider: spec.providerKey,
             includesPhygitalNfc: true,

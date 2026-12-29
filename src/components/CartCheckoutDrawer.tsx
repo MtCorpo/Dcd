@@ -14,7 +14,6 @@ export const CartCheckoutDrawer: React.FC = () => {
     cartOpen,
     setCartOpen,
     cartSubtotal,
-    cartPatronagePln,
     updateCartQty,
     removeFromCart,
     user,
@@ -320,9 +319,16 @@ export const CartCheckoutDrawer: React.FC = () => {
               <div className="p-3 rounded-lg bg-[#15120C] border border-[#332C1D] text-[11px] text-[#B4AA8C] flex items-start gap-2 leading-relaxed">
                 <ShieldCheck className="w-4 h-4 text-[#DFB85B] shrink-0 mt-0.5" />
                 <span>
-                  Bramka płatności online integruje Stripe Checkout (gdy ustawiono <code className="font-mono">STRIPE_SECRET_KEY</code>)
-                  lub działa w jawnym trybie testowym bez prawdziwego obciążenia karty.
+                  Płatności: tryb demo. Docelowo Stripe Checkout — produkcyjna aktywacja wymaga formy
+                  prawnej i konta MTC Stripe, klucze nie są zapisane w repozytorium. Metody powyżej
+                  (BLIK, karta, Przelewy24, Apple Pay) są wyborem demo w ramach Stripe; osobny
+                  „Szybki BLIK” poza Stripe czeka na decyzję Mikro.
                 </span>
+              </div>
+
+              <div className="p-3 rounded-lg bg-[#15120C] border border-[#332C1D] text-[11px] text-[#B4AA8C] leading-relaxed">
+                Specyfikacja zamówienia do szwalni: metki i logo brandu DilloCrocodillo są częścią
+                zamówienia; standardowy tag NFC, sztuka idzie prosto do klienta.
               </div>
 
               {errorMsg && (
@@ -368,14 +374,6 @@ export const CartCheckoutDrawer: React.FC = () => {
                     {completedOrder.paymentMode === 'stripe_checkout' ? 'Stripe Checkout' : 'Bramka testowa'}
                   </dd>
                 </div>
-                {typeof completedOrder.patronageAmountPln === 'number' && completedOrder.patronageAmountPln > 0 && (
-                  <div className="flex justify-between pt-2 border-t border-[#332C1D]">
-                    <dt className="text-[#10B981]">Wsparcie gadów Crocodilia</dt>
-                    <dd className="font-mono font-semibold text-[#10B981]">
-                      {completedOrder.patronageAmountPln} PLN
-                    </dd>
-                  </div>
-                )}
               </dl>
 
               {completedOrder.issuedNfcCodes.length > 0 && (
@@ -425,12 +423,6 @@ export const CartCheckoutDrawer: React.FC = () => {
                 <span>Dostawa kurierska</span>
                 <span className="font-mono">{shippingCost === 0 ? 'Gratis' : `${shippingCost} PLN`}</span>
               </div>
-              {cartPatronagePln > 0 && (
-                <div className="flex justify-between text-[#10B981]">
-                  <span>Wsparcie ochrony gadów (wliczone w koszyk)</span>
-                  <span className="font-mono">{cartPatronagePln} PLN</span>
-                </div>
-              )}
               <div className="flex justify-between text-sm font-semibold text-[#F5EFE0] pt-2 border-t border-[#332C1D]">
                 <span>Razem do zapłaty</span>
                 <span className="font-mono">{totalPln} PLN</span>

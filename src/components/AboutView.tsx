@@ -87,7 +87,7 @@ export const AboutView: React.FC = () => {
             <strong className="text-[#F5EFE0]">MTC Grupa</strong> przez{' '}
             <strong className="text-[#F5EFE0]">Daniela Leśniaka</strong>. Naszym celem jest edukacja o wszystkich
             gatunkach rzędu <em>Crocodilia</em>, dokumentowanie osobników żyjących w ogrodach zoologicznych
-            (ex-situ) i w naturze (in-situ) oraz realne wsparcie projektów ochronnych.
+            (ex-situ) i w naturze (in-situ) oraz edukacja przyrodnicza.
           </p>
 
           <ul className="space-y-2 text-xs text-[#D6CAA8] leading-relaxed border-t border-[#332C1D] pt-4">
@@ -100,8 +100,8 @@ export const AboutView: React.FC = () => {
               ogrody zoologiczne z otwartymi bazami GBIF, iNaturalist i Wikimedia Commons.
             </li>
             <li>
-              • <strong className="text-[#F5EFE0]">Opiekunowie Cyfrowi</strong> — każdy użytkownik może objąć
-              wybranego gada patronatem i obserwować przypisane wsparcie ochronne.
+              • <strong className="text-[#F5EFE0]">Opiekun Cyfrowy</strong> — funkcja jest obecnie
+              niedostępna; nie przyjmujemy zapisów ani wpłat na ten program.
             </li>
           </ul>
         </article>
@@ -187,9 +187,9 @@ export const AboutView: React.FC = () => {
               tkaniny konopne EU oraz precyzyjne zdobienia (sitodruk, haft, grawer laserowy, tłoczenie 3D).
             </li>
             <li>
-              • <strong className="text-[#F5EFE0]">Wbudowany patronat ochronny:</strong> wybrane produkty i dropy
-              przekazują 10–15% wsparcia na wskazane osobniki gadów oraz naliczają bonusowe punkty{' '}
-              <span className="font-mono text-[#DFB85B]">$DCD</span>.
+              • <strong className="text-[#F5EFE0]">Produkcja na zamówienie:</strong> każda sztuka powstaje
+              dopiero po zamówieniu, z metkami i logo brandu w specyfikacji do szwalni oraz standardowym
+              tagiem NFC — prosto do klienta, bez magazynów.
             </li>
             <li>
               • <strong className="text-[#F5EFE0]">Pełna obsługa zamówień:</strong> koszyk, statusy przesyłek i
