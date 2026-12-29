@@ -16,9 +16,12 @@ import { ASSETS, PHYGITAL_MATERIAL_OPTIONS } from '../data/seedData';
 import { ACTIVE_MARKETPLACE_CATEGORIES, CATEGORY_LABELS } from '../types';
 import { HomeLiveMapsSection } from './HomeLiveMapsSection';
 import { SafeImage } from './SafeImage';
+import { formatPrice, T, useMarketPrefs } from '../lib/marketPrefs';
 
 export const HeroSection: React.FC = () => {
   const { setView, products, siteConfig, addToCart, setCartOpen } = useApp();
+  const { lang, currency } = useMarketPrefs();
+  const t = T[lang];
   const sliderRef = useRef<HTMLDivElement | null>(null);
   const cardMarketplaceSliderRef = useRef<HTMLDivElement | null>(null);
   const [openCardDrawers, setOpenCardDrawers] = useState<{
@@ -167,7 +170,7 @@ export const HeroSection: React.FC = () => {
               onClick={() => setView('marketplace')}
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#DFB85B] hover:underline underline-offset-4 whitespace-nowrap shrink-0 cursor-pointer"
             >
-              Przejdź do sklepu
+              {t.goShop}
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
@@ -232,7 +235,7 @@ export const HeroSection: React.FC = () => {
 
                     <div className="pt-3 border-t border-[#332C1D] flex items-center justify-between gap-3">
                       <span className="font-mono text-base font-semibold text-[#F5EFE0] tabular-nums">
-                        {resolveProductVariantPrice(product, product.variants[0] || 'Standard')} PLN
+                        {formatPrice(resolveProductVariantPrice(product, product.variants[0] || 'Standard'), currency)}
                       </span>
                       <button
                         type="button"
@@ -243,7 +246,7 @@ export const HeroSection: React.FC = () => {
                         className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg bg-[#1E1A11] text-[#F5EFE0] hover:bg-[#DFB85B] hover:text-[#0B0A07] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                       >
                         <ShoppingBag className="w-3.5 h-3.5" />
-                        Do koszyka
+                        {t.addToCart}
                       </button>
                     </div>
                   </div>
@@ -280,7 +283,7 @@ export const HeroSection: React.FC = () => {
                   onClick={() => setView('marketplace')}
                   className="text-xs font-medium text-[#DFB85B] hover:underline cursor-pointer"
                 >
-                  Przejdź do sklepu
+                  {t.goShop}
                 </button>
               </div>
               <div className="flex items-center gap-1.5">
@@ -329,7 +332,7 @@ export const HeroSection: React.FC = () => {
                         <p className="text-xs font-semibold text-[#F5EFE0] truncate">{item.name}</p>
                         <div className="flex items-center justify-between gap-2">
                           <span className="font-mono text-xs text-[#DFB85B] tabular-nums">
-                            {resolveProductVariantPrice(item, item.variants[0] || 'Standard')} PLN
+                            {formatPrice(resolveProductVariantPrice(item, item.variants[0] || 'Standard'), currency)}
                           </span>
                           <button
                             type="button"
@@ -339,7 +342,7 @@ export const HeroSection: React.FC = () => {
                             }}
                             className="px-2.5 py-1 text-[11px] font-semibold rounded bg-[#1E1A11] text-[#F5EFE0] hover:bg-[#DFB85B] hover:text-[#0B0A07] transition-colors cursor-pointer"
                           >
-                            Koszyk
+                            {t.cart}
                           </button>
                         </div>
                       </div>

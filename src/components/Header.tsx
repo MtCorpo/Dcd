@@ -5,6 +5,7 @@ import { useCall } from '../context/CallContext';
 import type { AppView } from '../types';
 import { BrandLogo } from './BrandLogo';
 import { FriendsCallDrawer } from './FriendsCallDrawer';
+import { T, useMarketPrefs, type MarketCurrency, type MarketLang } from '../lib/marketPrefs';
 
 export const Header: React.FC = () => {
   const {
@@ -23,6 +24,7 @@ export const Header: React.FC = () => {
   } = useApp();
   const { onlineFriends, friendsDrawerOpen, setFriendsDrawerOpen } = useCall();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { lang, currency, setLang, setCurrency } = useMarketPrefs();
 
   const socialBadgeCount = unreadMessagesCount + pendingFriendRequestsCount;
   const activeFriendsCount = onlineFriends.length;
@@ -160,13 +162,34 @@ export const Header: React.FC = () => {
             <span>Logowanie</span>
           </button>
 
+          <select
+            aria-label="Język / Language"
+            value={lang}
+            onChange={(e) => setLang(e.target.value as MarketLang)}
+            className="px-1.5 py-2 text-xs font-semibold rounded-lg border border-[#332C1D] bg-[#12100B] text-[#E4CA86] cursor-pointer"
+          >
+            <option value="pl">PL</option>
+            <option value="en">EN</option>
+            <option value="de">DE</option>
+            <option value="ua">UA</option>
+          </select>
+          <select
+            aria-label="Waluta / Currency"
+            value={currency}
+            onChange={(e) => setCurrency(e.target.value as MarketCurrency)}
+            className="px-1.5 py-2 text-xs font-semibold rounded-lg border border-[#332C1D] bg-[#12100B] text-[#E4CA86] cursor-pointer"
+          >
+            <option value="PLN">PLN zł</option>
+            <option value="EUR">EUR €</option>
+            <option value="USD">USD $</option>
+          </select>
           {user ? (
             <button
               type="button"
               onClick={() => setCartOpen(true)}
               className="px-3.5 py-2 text-xs font-bold tracking-[0.03em] rounded-lg bg-[#DFB85B] text-[#0B0A07] hover:bg-[#ECC972] transition-colors whitespace-nowrap shrink-0 tabular-nums cursor-pointer"
             >
-              {cartCount > 0 ? `Koszyk (${cartCount})` : 'Koszyk'}
+              {cartCount > 0 ? `${T[lang].cart} (${cartCount})` : T[lang].cart}
             </button>
           ) : (
             <button
@@ -174,7 +197,7 @@ export const Header: React.FC = () => {
               onClick={() => void signInWithGoogle()}
               className="px-3.5 xl:px-4 py-2 text-xs font-bold tracking-[0.03em] rounded-lg bg-[#DFB85B] text-[#0B0A07] hover:bg-[#ECC972] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              Zaloguj się
+              {T[lang].login}
             </button>
           )}
 

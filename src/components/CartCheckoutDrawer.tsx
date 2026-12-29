@@ -4,6 +4,7 @@ import { useApp } from '../context/AppContext';
 import type { Order, PaymentMethod } from '../types';
 import { ORDER_STATUS_LABELS, PAYMENT_METHOD_LABELS } from '../types';
 import { SafeImage } from './SafeImage';
+import { formatPrice, T, useMarketPrefs } from '../lib/marketPrefs';
 
 const FREE_SHIPPING_THRESHOLD = 400;
 const SHIPPING_FEE = 19;
@@ -24,6 +25,8 @@ export const CartCheckoutDrawer: React.FC = () => {
     pushToast,
   } = useApp();
 
+  const { lang, currency } = useMarketPrefs();
+  const t = T[lang];
   const [step, setStep] = useState<'cart' | 'checkout' | 'done'>('cart');
   const [customerName, setCustomerName] = useState('');
   const [customerEmail, setCustomerEmail] = useState('');
@@ -104,7 +107,7 @@ export const CartCheckoutDrawer: React.FC = () => {
           <div>
             <h2 className="text-lg font-semibold text-[#F5EFE0]">
               {step === 'cart'
-                ? 'Koszyk'
+                ? t.cart
                 : step === 'checkout'
                 ? 'Dane dostawy i płatność'
                 : 'Zamówienie złożone'}
@@ -146,7 +149,7 @@ export const CartCheckoutDrawer: React.FC = () => {
 
               {cart.length === 0 ? (
                 <div className="py-16 text-center space-y-4">
-                  <p className="text-sm text-[#D6CAA8]">Twój koszyk jest pusty.</p>
+                  <p className="text-sm text-[#D6CAA8]">{t.emptyCart}</p>
                   <button
                     type="button"
                     onClick={() => {
@@ -155,7 +158,7 @@ export const CartCheckoutDrawer: React.FC = () => {
                     }}
                     className="px-4 py-2 text-xs font-semibold rounded-lg bg-[#1E1A11] text-[#F5EFE0] hover:bg-[#332C1D] cursor-pointer"
                   >
-                    Przejdź do sklepu
+                    {t.goShop}
                   </button>
                 </div>
               ) : (
@@ -183,7 +186,7 @@ export const CartCheckoutDrawer: React.FC = () => {
                           </button>
                         </div>
                         <p className="text-xs text-[#9A8F73]">
-                          Wariant: {item.variant}
+                          {t.variant}: {item.variant}
                           {item.includesPhygitalNfc ? ' · NFC/DPP' : ''}
                         </p>
                         <div className="flex items-center justify-between pt-1">
@@ -209,7 +212,7 @@ export const CartCheckoutDrawer: React.FC = () => {
                             </button>
                           </div>
                           <span className="font-mono text-sm font-semibold text-[#F5EFE0] tabular-nums">
-                            {item.pricePln * item.quantity} PLN
+                            {formatPrice(item.pricePln * item.quantity, currency)}
                           </span>
                         </div>
                       </div>
@@ -416,26 +419,27 @@ export const CartCheckoutDrawer: React.FC = () => {
           <div className="px-6 py-5 border-t border-[#332C1D] bg-[#0F0D09] space-y-4">
             <div className="space-y-1.5 text-xs tabular-nums">
               <div className="flex justify-between text-[#B4AA8C]">
-                <span>Produkty</span>
-                <span className="font-mono">{cartSubtotal} PLN</span>
+                <span>{t.products}</span>
+                <span className="font-mono">{formatPrice(cartSubtotal, currency)}</span>
               </div>
               <div className="flex justify-between text-[#B4AA8C]">
-                <span>Dostawa kurierska</span>
-                <span className="font-mono">{shippingCost === 0 ? 'Gratis' : `${shippingCost} PLN`}</span>
+                <span>{t.shipping}</span>
+                <span className="font-mono">{shippingCost === 0 ? 'Gratis' : formatPrice(shippingCost, currency)}</span>
               </div>
               <div className="flex justify-between text-sm font-semibold text-[#F5EFE0] pt-2 border-t border-[#332C1D]">
-                <span>Razem do zapłaty</span>
-                <span className="font-mono">{totalPln} PLN</span>
+                <span>{t.total}</span>
+                <span className="font-mono">{formatPrice(totalPln, currency)}</span>
               </div>
             </div>
 
+            <p className="text-[10px] text-[#9A8F73]">{t.rateDemo}</p>
             {step === 'cart' ? (
               <button
                 type="button"
                 onClick={() => setStep('checkout')}
                 className="w-full py-3 text-sm font-semibold rounded-lg bg-[#DFB85B] text-[#0B0A07] hover:bg-[#ECC972] transition-colors cursor-pointer"
               >
-                Przejdź do płatności
+                {t.checkout}
               </button>
             ) : (
               <div className="flex items-center gap-2.5">
@@ -452,7 +456,7 @@ export const CartCheckoutDrawer: React.FC = () => {
                   disabled={submitting || !user}
                   className="flex-1 py-3 text-sm font-semibold rounded-lg bg-[#DFB85B] text-[#0B0A07] hover:bg-[#ECC972] disabled:opacity-40 transition-colors cursor-pointer"
                 >
-                  {submitting ? 'Autoryzacja płatności...' : `Zapłać ${totalPln} PLN`}
+                  {submitting ? 'Autoryzacja płatności...' : `${t.checkout} · ${formatPrice(totalPln, currency)}`}
                 </button>
               </div>
             )}

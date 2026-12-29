@@ -26,6 +26,7 @@ import {
 } from '../types';
 import { SafeImage } from './SafeImage';
 import { DCD_BRAND_STANDARD } from '../data/seedData';
+import { catLabel, formatPrice, T, useMarketPrefs } from '../lib/marketPrefs';
 
 const ALL_CATEGORIES: ProductCategory[] = ACTIVE_MARKETPLACE_CATEGORIES;
 
@@ -57,6 +58,8 @@ export const MarketplaceView: React.FC = () => {
     pushToast,
   } = useApp();
 
+  const { lang, currency } = useMarketPrefs();
+  const t = T[lang];
   const [category, setCategory] = useState<'all' | ProductCategory>('all');
   const [subFilter, setSubFilter] = useState<string>('all');
   const [genderFilter, setGenderFilter] = useState<'all' | GenderAgeGroup>('all');
@@ -347,7 +350,7 @@ export const MarketplaceView: React.FC = () => {
             className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold rounded-lg bg-[#DFB85B] text-[#0B0A07] hover:bg-[#ECC972] transition-colors whitespace-nowrap shrink-0 tabular-nums cursor-pointer"
           >
             <ShoppingBag className="w-4 h-4" />
-            Koszyk demo ({cartCount})
+            {t.cartDemo} ({cartCount})
           </button>
         </div>
       </div>
@@ -357,7 +360,16 @@ export const MarketplaceView: React.FC = () => {
         <div className="space-y-1 text-sm text-[#D6CAA8]">
           <p className="font-semibold text-[#F5EFE0]">{DCD_BRAND_STANDARD.mainLogo}</p>
           <p>{DCD_BRAND_STANDARD.labelStandard}. {DCD_BRAND_STANDARD.rule}</p>
-          <p className="pt-2 font-mono text-[11px] uppercase tracking-wider text-[#DFB85B]">Podgląd brandu · logo / metki / zawieszki</p>
+          <p className="pt-2 font-mono text-[11px] uppercase tracking-wider text-[#DFB85B]">{t.brandPreview}</p>
+          <p className="text-xs">{t.logoVariants}</p>
+          <div className="grid grid-cols-4 sm:grid-cols-7 gap-2">
+            {DCD_BRAND_STANDARD.logoVariantImages.map((src, i) => (
+              <SafeImage key={i} src={src} alt={`Wariant logo DilloCrocodillo ${i + 1}`} className="w-full aspect-square object-contain bg-black rounded border border-[#332C1D]" />
+            ))}
+          </div>
+          <SafeImage src={DCD_BRAND_STANDARD.hangtagBoardImage} alt="Zawieszki papierowe i metki EST. 2025 DilloCrocodillo" className="w-full h-auto object-contain bg-black rounded border border-[#332C1D]" />
+          <p className="text-xs">{t.hangtags}</p>
+          <p className="text-xs text-[#9A8F73]">{t.rateDemo} {t.descPl}</p>
           <SafeImage src={DCD_BRAND_STANDARD.labelBoardImage} alt="Plansza metek DilloCrocodillo: napis z białą koroną, głowa krokodyla z koroną, napis ze złotą koroną, srebrna głowa ze złotą koroną" className="w-full h-auto object-contain bg-[#0B0A07] rounded border border-[#332C1D]" />
           <div className="flex flex-wrap gap-2 pt-1">{DCD_BRAND_STANDARD.labelImages.map((src,i)=>(<SafeImage key={i} src={src} alt={`Metka standard DCD ${i+1}`} className="h-16 w-36 object-contain bg-[#0B0A07] p-1.5 rounded border border-[#332C1D]" />))}{DCD_BRAND_STANDARD.hangtagImages.map((src,i)=>(<SafeImage key={`z${i}`} src={src} alt={`Zawieszka brandu DCD ${i+1}`} className="h-16 w-24 object-contain bg-[#0B0A07] p-1.5 rounded border border-[#332C1D]" />))}</div>
         </div>
@@ -580,7 +592,7 @@ export const MarketplaceView: React.FC = () => {
                 : 'bg-[#15120C] text-[#B4AA8C] border-[#332C1D] hover:text-[#F5EFE0]'
             }`}
           >
-            Wszystkie ({activeProducts.length})
+            {t.all} ({activeProducts.length})
           </button>
           {ALL_CATEGORIES.map((cat) => {
             const count = activeProducts.filter((p) => p.category === cat).length;
@@ -595,7 +607,7 @@ export const MarketplaceView: React.FC = () => {
                     : 'bg-[#15120C] text-[#B4AA8C] border-[#332C1D] hover:text-[#F5EFE0]'
                 }`}
               >
-                {CATEGORY_LABELS[cat]} ({count})
+                {catLabel(lang, cat, CATEGORY_LABELS[cat])} ({count})
               </button>
             );
           })}
@@ -605,11 +617,11 @@ export const MarketplaceView: React.FC = () => {
         <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Podkategorie produktów">
           {(
             [
-              { sub: 'czapki zimowe', cat: 'czapki' as ProductCategory, label: 'Czapki zimowe' },
-              { sub: 'czapki snapback / trucker', cat: 'czapki' as ProductCategory, label: 'Czapki snapback / trucker' },
-              { sub: 'koszulki nadruk / sitodruk', cat: 'koszulki' as ProductCategory, label: 'Koszulki nadruk / sitodruk' },
-              { sub: 'koszulki haftowane', cat: 'koszulki' as ProductCategory, label: 'Koszulki haftowane' },
-              { sub: 'figurki i trofea odmian 3D', cat: 'figurki_3d' as ProductCategory, label: 'Figurki i trofea odmian 3D' },
+              { sub: 'czapki zimowe', cat: 'czapki' as ProductCategory, label: t.winterCaps },
+              { sub: 'czapki snapback / trucker', cat: 'czapki' as ProductCategory, label: t.capsSnap },
+              { sub: 'koszulki nadruk / sitodruk', cat: 'koszulki' as ProductCategory, label: t.teesPrint },
+              { sub: 'koszulki haftowane', cat: 'koszulki' as ProductCategory, label: t.teesEmb },
+              { sub: 'figurki i trofea odmian 3D', cat: 'figurki_3d' as ProductCategory, label: t.figurines },
             ] as const
           ).map((item) => {
             const count = activeProducts.filter((p) => p.subCategory === item.sub).length;
@@ -642,7 +654,7 @@ export const MarketplaceView: React.FC = () => {
               onClick={() => setSubFilter('all')}
               className="px-3 py-1.5 text-xs font-medium rounded-lg border border-[#4D422B] text-[#E4CA86] hover:text-[#F5EFE0] cursor-pointer"
             >
-              Wyczyść podkategorię
+              {t.clearSub}
             </button>
           )}
         </div>
@@ -681,7 +693,7 @@ export const MarketplaceView: React.FC = () => {
                 type="search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Szukaj produktu, SKU, konopi..."
+                placeholder={t.search}
                 className="w-full pl-9 pr-3 py-2 text-xs bg-[#15120C] border border-[#332C1D] rounded-lg text-[#F5EFE0] placeholder:text-[#8C8266] focus:border-[#DFB85B]"
               />
             </div>
@@ -720,9 +732,9 @@ export const MarketplaceView: React.FC = () => {
               onChange={(e) => setSortBy(e.target.value as 'featured' | 'price_asc' | 'price_desc')}
               className="px-3 py-2 text-xs bg-[#15120C] border border-[#332C1D] rounded-lg text-[#F5EFE0] cursor-pointer"
             >
-              <option value="featured">Polecane</option>
-              <option value="price_asc">Cena: rosnąco</option>
-              <option value="price_desc">Cena: malejąco</option>
+              <option value="featured">{t.sortFeatured}</option>
+              <option value="price_asc">{t.sortAsc}</option>
+              <option value="price_desc">{t.sortDesc}</option>
             </select>
           </div>
         </div>
@@ -857,13 +869,20 @@ export const MarketplaceView: React.FC = () => {
                     cropQuadrant={product.imageCrop || 'none'}
                     className="w-full h-full object-cover"
                   />
+                  {product.category === 'czapki' && (
+                    <img
+                      src={DCD_BRAND_STANDARD.logoVariantImages[product.sku.charCodeAt(product.sku.length - 1) % DCD_BRAND_STANDARD.logoVariantImages.length]}
+                      alt="Wariant logo DilloCrocodillo na czapce"
+                      className="absolute bottom-2.5 right-2.5 h-12 w-12 object-contain bg-black/85 rounded-full border border-[#DFB85B]/60 pointer-events-none"
+                    />
+                  )}
                 </button>
 
                 <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between gap-2 text-xs text-[#9A8F73]">
                       <span className="truncate font-mono text-[11px]">
-                        {CATEGORY_LABELS[product.category]} · {product.collection || product.dropName}
+                        {catLabel(lang, product.category, CATEGORY_LABELS[product.category])} · {product.collection || product.dropName}
                       </span>
                       <span className="font-mono text-[11px] shrink-0">
                         {madeToOrder ? 'Limited · na zamówienie' : outOfStock ? 'Brak' : lowStock ? `Ost. ${product.stock}` : 'Magazyn OK'}
@@ -911,7 +930,7 @@ export const MarketplaceView: React.FC = () => {
                     <div className="pt-3 border-t border-[#332C1D] flex items-center justify-between gap-3">
                       <div>
                         <div className="font-mono text-base font-semibold text-[#F5EFE0] tabular-nums">
-                          {product.pricePln > 0 ? `${displayPrice} PLN` : 'Cena do decyzji Mikro · demo'}
+                          {product.pricePln > 0 ? formatPrice(displayPrice, currency) : 'Cena do decyzji Mikro · demo'}
                         </div>
                         {product.subCategory && (
                           <div className="text-[10px] font-mono text-[#9A8F73]">{product.subCategory}</div>
@@ -923,7 +942,7 @@ export const MarketplaceView: React.FC = () => {
                           onClick={() => openPdp(product)}
                           className="px-3 py-2 text-xs font-medium text-[#D6CAA8] hover:text-[#F5EFE0] cursor-pointer"
                         >
-                          Specyfikacja
+                          {t.spec}
                         </button>
                         <button
                           type="button"
@@ -934,7 +953,7 @@ export const MarketplaceView: React.FC = () => {
                           }}
                           className="px-3.5 py-2 text-xs font-semibold rounded-lg bg-[#DFB85B] text-[#0B0A07] hover:bg-[#ECC972] disabled:opacity-40 disabled:cursor-not-allowed transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                         >
-                          {outOfStock ? 'Wyprzedany' : 'Dodaj · demo'}
+                          {outOfStock ? 'Wyprzedany' : t.addDemo}
                         </button>
                       </div>
                     </div>
@@ -948,7 +967,7 @@ export const MarketplaceView: React.FC = () => {
       {filtered.length > visibleCount && (
         <div className="text-center pt-2">
           <button type="button" onClick={() => setVisibleCount((c) => c + 48)} className="px-6 py-3 text-sm font-semibold rounded-lg bg-[#DFB85B] text-[#0B0A07] hover:bg-[#ECC972] cursor-pointer">
-            Pokaż więcej produktów ({visibleCount} / {filtered.length})
+            {t.showMore} ({visibleCount} / {filtered.length})
           </button>
         </div>
       )}
@@ -1046,7 +1065,7 @@ export const MarketplaceView: React.FC = () => {
               <div className="space-y-4">
                 <div className="flex items-start justify-between gap-4">
                   <div className="text-xs text-[#E4CA86] font-mono">
-                    // DCD · {CATEGORY_LABELS[selectedProduct.category]} · {selectedProduct.sku}
+                    // DCD · {catLabel(lang, selectedProduct.category, CATEGORY_LABELS[selectedProduct.category])} · {selectedProduct.sku}
                   </div>
                   <button
                     type="button"
@@ -1071,7 +1090,7 @@ export const MarketplaceView: React.FC = () => {
                 <div className="flex items-baseline justify-between border-y border-[#332C1D] py-3">
                   <span className="font-mono text-2xl font-semibold text-[#F5EFE0] tabular-nums">
                     {selectedProduct.pricePln > 0
-                      ? `${resolveProductVariantPrice(selectedProduct, selectedVariant || selectedProduct.variants[0] || 'Standard')} PLN`
+                      ? formatPrice(resolveProductVariantPrice(selectedProduct, selectedVariant || selectedProduct.variants[0] || 'Standard'), currency)
                       : 'Cena do decyzji Mikro · demo'}
                   </span>
                   <span className="text-xs text-[#B4AA8C] tabular-nums">
@@ -1173,7 +1192,7 @@ export const MarketplaceView: React.FC = () => {
                 }}
                 className="w-full py-3 px-5 text-sm font-semibold rounded-lg bg-[#DFB85B] text-[#0B0A07] hover:bg-[#ECC972] transition-colors cursor-pointer"
               >
-                Dodaj do koszyka · demo
+                {t.addDemo}
               </button>
             </div>
           </div>
