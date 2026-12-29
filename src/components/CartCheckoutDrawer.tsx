@@ -322,10 +322,10 @@ export const CartCheckoutDrawer: React.FC = () => {
               <div className="p-3 rounded-lg bg-[#15120C] border border-[#332C1D] text-[11px] text-[#B4AA8C] flex items-start gap-2 leading-relaxed">
                 <ShieldCheck className="w-4 h-4 text-[#DFB85B] shrink-0 mt-0.5" />
                 <span>
-                  Płatności: tryb demo. Docelowo Stripe Checkout — produkcyjna aktywacja wymaga formy
-                  prawnej i konta MTC Stripe, klucze nie są zapisane w repozytorium. Metody powyżej
-                  (BLIK, karta, Przelewy24, Apple Pay) są wyborem demo w ramach Stripe; osobny
-                  „Szybki BLIK” poza Stripe czeka na decyzję Mikro.
+                  Bramka płatnicza: Stripe Checkout (jedno konto Stripe z DilloMem, DCD dokładane
+                  do niego). BLIK zostaje jako metoda w Stripe, obok karty, Przelewy24 i Apple Pay.
+                  Klucz publikowalny tylko z sekretu VITE_STRIPE_PUBLISHABLE_KEY; bez backendu
+                  /api/* zamówienie zapisuje się w trybie demo, bez obciążenia.
                 </span>
               </div>
 

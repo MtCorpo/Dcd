@@ -1,7 +1,26 @@
 import { initializeApp } from 'firebase/app';
 import { FacebookAuthProvider, getAuth, GoogleAuthProvider, OAuthProvider } from 'firebase/auth';
 import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
-import firebaseConfig from '../../firebase-applet-config.json';
+import firebaseAppletConfig from '../../firebase-applet-config.json';
+
+// Konfiguracja z sekretów Actions VITE_FIREBASE_* ma pierwszeństwo;
+// bez sekretów działa konfiguracja appletu AI Studio (ten sam projekt,
+// konto rec.global2@gmail.com) — jak w dillocrocodillo.ai.studio.
+const env = import.meta.env as Record<string, string | undefined>;
+const firebaseConfig = env.VITE_FIREBASE_API_KEY
+  ? {
+      apiKey: env.VITE_FIREBASE_API_KEY,
+      authDomain: env.VITE_FIREBASE_AUTH_DOMAIN || firebaseAppletConfig.authDomain,
+      projectId: env.VITE_FIREBASE_PROJECT_ID || firebaseAppletConfig.projectId,
+      storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET || firebaseAppletConfig.storageBucket,
+      messagingSenderId:
+        env.VITE_FIREBASE_MESSAGING_SENDER_ID || firebaseAppletConfig.messagingSenderId,
+      appId: env.VITE_FIREBASE_APP_ID || firebaseAppletConfig.appId,
+      measurementId: env.VITE_FIREBASE_MEASUREMENT_ID || '',
+      firestoreDatabaseId:
+        env.VITE_FIREBASE_FIRESTORE_DATABASE_ID || firebaseAppletConfig.firestoreDatabaseId,
+    }
+  : firebaseAppletConfig;
 
 const app = initializeApp(firebaseConfig);
 

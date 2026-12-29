@@ -26,6 +26,7 @@ import {
   isBootstrappedAdminEmail,
   OperationType,
 } from '../lib/firebase';
+import { createCheckoutSession } from '../lib/payments';
 import {
   ASSETS,
   DEFAULT_BRAND_SPEC,
@@ -2006,26 +2007,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const orderNumber = `DC-2026-${Math.floor(1000 + Math.random() * 9000)}`;
       const orderId = makeDocId('ord');
 
-      const payRes = await fetch('/api/payments/create-session', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          orderNumber,
-          totalPln,
-          paymentMethod: input.paymentMethod,
-          customerEmail: input.customerEmail,
-        }),
+      const payData = await createCheckoutSession({
+        orderNumber,
+        totalPln,
+        paymentMethod: input.paymentMethod,
+        customerEmail: input.customerEmail,
+        items: cart.map((i) => ({ name: i.name, quantity: i.quantity, pricePln: i.pricePln })),
       });
-      const payData = (await payRes.json()) as {
-        ok: boolean;
-        mode?: 'test_gateway' | 'stripe_checkout';
-        paymentRef?: string;
-        checkoutUrl?: string | null;
-        message?: string;
-      };
-      if (!payRes.ok || !payData.ok || !payData.paymentRef) {
-        throw new Error(payData.message || 'Bramka płatności odrzuciła inicjalizację sesji.');
-      }
 
       const issuedNfcCodes: string[] = [];
       const availableUnclaimed = phygitalCards.filter((c) => c.status === 'unclaimed');

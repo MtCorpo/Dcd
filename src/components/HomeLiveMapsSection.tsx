@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { OsmFallbackMap } from './OsmFallbackMap';
 import { APIProvider, AdvancedMarker, Map as GoogleMap, useMap } from '@vis.gl/react-google-maps';
 import {
   ArrowRight,
@@ -306,12 +307,7 @@ export const HomeLiveMapsSection: React.FC = () => {
               })}
             </GoogleMap>
           ) : (
-            <div className="flex h-full flex-col items-center justify-center px-6 text-center space-y-2">
-              <MapPin className="h-7 w-7 text-[#DFB85B]/60" />
-              <p className="text-xs font-medium text-[#E6DCC3]">
-                Brak klucza Google Maps API — skonfiguruj zmienną <code className="font-mono text-[#DFB85B]">VITE_GOOGLE_MAPS_API_KEY</code>.
-              </p>
-            </div>
+            <OsmFallbackMap className="h-full w-full" />
           )}
 
           {MAPS_API_KEY && liveOnlinePins.length === 0 && (
@@ -478,12 +474,7 @@ export const HomeLiveMapsSection: React.FC = () => {
               })}
             </GoogleMap>
           ) : (
-            <div className="flex h-full flex-col items-center justify-center px-6 text-center space-y-2">
-              <Crosshair className="h-7 w-7 text-[#DFB85B]/60" />
-              <p className="text-xs font-medium text-[#E6DCC3]">
-                Brak klucza Google Maps API — skonfiguruj zmienną <code className="font-mono text-[#DFB85B]">VITE_GOOGLE_MAPS_API_KEY</code>.
-              </p>
-            </div>
+            <OsmFallbackMap className="h-full w-full" />
           )}
         </div>
       </div>

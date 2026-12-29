@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { OsmFallbackMap } from './OsmFallbackMap';
 import { APIProvider, AdvancedMarker, Map as GoogleMap, useMap } from '@vis.gl/react-google-maps';
 import {
   Activity,
@@ -558,13 +559,7 @@ export const LiveMapView: React.FC = () => {
                 </GoogleMap>
               </APIProvider>
             ) : (
-              <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center space-y-3 bg-[#0F0D09]">
-                <Crosshair className="w-8 h-8 text-[#8C8266]" />
-                <p className="text-sm font-medium text-[#F5EFE0]">Brak klucza Google Maps API w zmiennych środowiskowych</p>
-                <p className="text-xs text-[#B4AA8C] max-w-md">
-                  Skonfiguruj zmienną <code className="font-mono text-[#DFB85B]">VITE_GOOGLE_MAPS_API_KEY</code>, aby wyświetlić podkład mapowy. Poniższy rejestr osobników pozostaje aktywny.
-                </p>
-              </div>
+              <OsmFallbackMap className="h-full w-full" />
             )}
           </div>
 
