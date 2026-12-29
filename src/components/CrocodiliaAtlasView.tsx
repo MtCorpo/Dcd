@@ -837,14 +837,6 @@ export const CrocodiliaAtlasView: React.FC = () => {
                                       </a>
                                     )}
                                   </div>
-                                <button
-                                  type="button"
-                                  onClick={() => {}} disabled title="Funkcja cyfrowego opiekuna jest obecnie niedostępna"
-                                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#DFB85B] text-[#0B0A07] font-semibold hover:bg-[#ECC972] cursor-pointer"
-                                >
-                                  <HeartHandshake className="w-3.5 h-3.5" />
-                                  Opiekun — niedostępny
-                                </button>
                               </div>
                             </div>
                           ))}
@@ -1018,13 +1010,6 @@ export const CrocodiliaAtlasView: React.FC = () => {
                                 >
                                   Mapa
                                 </button>
-                                <button
-                                  type="button"
-                                  onClick={() => {}} disabled title="Funkcja cyfrowego opiekuna jest obecnie niedostępna"
-                                  className="text-[#DFB85B] hover:underline text-[11px] font-medium cursor-pointer"
-                                >
-                                  Opiekun — niedostępny
-                                </button>
                               </div>
                             </div>
                           ))}
@@ -1167,7 +1152,7 @@ export const CrocodiliaAtlasView: React.FC = () => {
                         <Activity className="w-3 h-3 text-[#DFB85B]" /> Analiza kondycji DCD
                       </span>
                       <span className="font-mono text-[#10B981]">
-                        Opiekun Cyfrowy — niedostępny
+                        Informacja edukacyjna
                       </span>
                     </div>
                     <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 tabular-nums">
@@ -1216,14 +1201,6 @@ export const CrocodiliaAtlasView: React.FC = () => {
                       </a>
                     )}
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => {}} disabled title="Funkcja cyfrowego opiekuna jest obecnie niedostępna"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#DFB85B] text-[#0B0A07] font-semibold hover:bg-[#ECC972] cursor-pointer"
-                  >
-                    <HeartHandshake className="w-3.5 h-3.5" />
-                    Opiekun Cyfrowy — niedostępny
-                  </button>
                 </div>
               </article>
             ))}

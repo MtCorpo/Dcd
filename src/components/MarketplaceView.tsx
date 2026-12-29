@@ -27,6 +27,7 @@ import {
 import { SafeImage } from './SafeImage';
 import { DCD_BRAND_STANDARD } from '../data/seedData';
 import { catLabel, formatPrice, T, useMarketPrefs } from '../lib/marketPrefs';
+import { CROCODILE_SPECIES_GALLERY } from '../data/crocodileSpeciesGallery';
 
 const ALL_CATEGORIES: ProductCategory[] = ACTIVE_MARKETPLACE_CATEGORIES;
 
@@ -372,6 +373,46 @@ export const MarketplaceView: React.FC = () => {
           <p className="text-xs text-[#9A8F73]">{t.rateDemo} {t.descPl}</p>
           <SafeImage src={DCD_BRAND_STANDARD.labelBoardImage} alt="Plansza metek DilloCrocodillo: napis z białą koroną, głowa krokodyla z koroną, napis ze złotą koroną, srebrna głowa ze złotą koroną" className="w-full h-auto object-contain bg-[#0B0A07] rounded border border-[#332C1D]" />
           <div className="flex flex-wrap gap-2 pt-1">{DCD_BRAND_STANDARD.labelImages.map((src,i)=>(<SafeImage key={i} src={src} alt={`Metka standard DCD ${i+1}`} className="h-16 w-36 object-contain bg-[#0B0A07] p-1.5 rounded border border-[#332C1D]" />))}{DCD_BRAND_STANDARD.hangtagImages.map((src,i)=>(<SafeImage key={`z${i}`} src={src} alt={`Zawieszka brandu DCD ${i+1}`} className="h-16 w-24 object-contain bg-[#0B0A07] p-1.5 rounded border border-[#332C1D]" />))}</div>
+        </div>
+      </div>
+
+      {/* Sekcja informacyjna: krokodyle i gatunki (edukacja, zdjęcia wolne licencje) */}
+      <div className="rounded-xl bg-[#100E09] border border-[#332C1D] p-4 sm:p-5 space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="space-y-1 max-w-2xl">
+            <p className="font-mono text-[11px] uppercase tracking-wider text-[#DFB85B]">Dillo Crocodillo · gatunki</p>
+            <h2 className="font-stencil text-xl sm:text-2xl uppercase tracking-[0.025em] text-[#F5EFE0]">Krokodyle — galeria gatunków</h2>
+            <p className="text-sm text-[#B4AA8C] leading-relaxed">
+              Informacja edukacyjna o krokodylach, aligatorach, kajmanach i gawialach. Zdjęcia archiwalne z Wikimedia Commons
+              (domena publiczna i wolne licencje), przy każdym gatunku źródło i licencja. Pełna encyklopedia, ogrody
+              zoologiczne i okazy są w Atlasie ZOO &amp; Gatunki.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setView('atlas')}
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold rounded-lg bg-[#DFB85B] text-[#0B0A07] hover:bg-[#ECC972] cursor-pointer"
+          >
+            Atlas ZOO &amp; Gatunki
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          {CROCODILE_SPECIES_GALLERY.map((sp) => (
+            <article key={sp.id} className="rounded-xl overflow-hidden bg-[#15120C] border border-[#332C1D]">
+              <SafeImage src={sp.imageUrl} alt={`${sp.namePl} (${sp.latin})`} className="w-full aspect-[6/5] object-cover" />
+              <div className="p-3.5 space-y-1.5">
+                <p className="font-mono text-[10px] uppercase tracking-wider text-[#9A8F73]">{sp.family} · IUCN {sp.iucn} · {sp.region}</p>
+                <h3 className="text-sm font-semibold text-[#F5EFE0]">{sp.namePl}</h3>
+                <p className="text-xs italic text-[#E4CA86]">{sp.latin}</p>
+                <p className="text-xs text-[#B4AA8C] leading-relaxed">{sp.descriptionPl}</p>
+                <p className="text-[10px] text-[#9A8F73]">
+                  Zdjęcie: {sp.author}, {sp.license} ·{' '}
+                  <a href={sp.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline hover:text-[#F5EFE0]">Wikimedia Commons</a>
+                </p>
+              </div>
+            </article>
+          ))}
         </div>
       </div>
 
