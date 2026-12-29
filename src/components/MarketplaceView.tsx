@@ -368,7 +368,7 @@ export const MarketplaceView: React.FC = () => {
               <SafeImage key={i} src={src} alt={`Wariant logo DilloCrocodillo ${i + 1}`} className="w-full aspect-square object-contain bg-black rounded border border-[#332C1D]" />
             ))}
           </div>
-          <SafeImage src={DCD_BRAND_STANDARD.hangtagBoardImage} alt="Zawieszki papierowe i metki EST. 2025 DilloCrocodillo" className="w-full h-auto object-contain bg-black rounded border border-[#332C1D]" />
+          <SafeImage src={DCD_BRAND_STANDARD.hangtagBoardImage} alt="Zawieszki papierowe i metki DilloCrocodillo" className="w-full h-auto object-contain bg-black rounded border border-[#332C1D]" />
           <p className="text-xs">{t.hangtags}</p>
           <p className="text-xs text-[#9A8F73]">{t.rateDemo} {t.descPl}</p>
           <SafeImage src={DCD_BRAND_STANDARD.labelBoardImage} alt="Plansza metek DilloCrocodillo: napis z białą koroną, głowa krokodyla z koroną, napis ze złotą koroną, srebrna głowa ze złotą koroną" className="w-full h-auto object-contain bg-[#0B0A07] rounded border border-[#332C1D]" />
